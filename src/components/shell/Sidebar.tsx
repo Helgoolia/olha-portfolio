@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { projects } from "@/data/projects";
 import { MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Portal as TooltipPortal } from "@radix-ui/react-tooltip";
 import { ActiveBar, CaseTile, CvButton, IconButton, Monogram, SocialLinks } from "./parts";
 import { useCaseNavigation } from "./useCaseNavigation";
 
@@ -12,6 +13,21 @@ const titleOf = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
 /** Item states (Figma): Hover → surface/hover, Pressed → surface/pressed, Active → accent/subtle + bar. */
 const itemBase =
   "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** Figma: Tooltip (Lines=Two / One) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
+// Portal: the sticky sidebar is its own stacking context, so an in-place tooltip would slide under the content
+const Tip = ({ title, hint }: { title: string; hint?: string }) => (
+  <TooltipPortal>
+  <TooltipContent
+    side="right"
+    sideOffset={8}
+    className="flex flex-col gap-0.5 rounded-sm border-line bg-surface-raised px-3 py-2 shadow-none"
+  >
+    <span className="text-sm font-medium text-content-primary">{title}</span>
+    {hint && <span className="text-xs text-content-secondary">{hint}</span>}
+  </TooltipContent>
+  </TooltipPortal>
+);
 
 const GroupLabel = ({ children }: { children: string }) => (
   <p className="pl-2 text-overline uppercase text-content-tertiary">{children}</p>
@@ -43,9 +59,14 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
           </span>
         </Link>
         {canCollapse && (
-          <IconButton aria-label="Collapse sidebar" onClick={onToggle}>
-            <PanelLeftClose className="h-4 w-4" />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton aria-label="Collapse sidebar" onClick={onToggle}>
+                <PanelLeftClose className="h-4 w-4" />
+              </IconButton>
+            </TooltipTrigger>
+            <Tip title="Collapse sidebar" />
+          </Tooltip>
         )}
       </div>
 
@@ -117,9 +138,14 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
       <Link to="/" aria-label="Home" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Monogram />
       </Link>
-      <IconButton aria-label="Expand sidebar" onClick={onToggle}>
-        <PanelLeftOpen className="h-4 w-4" />
-      </IconButton>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <IconButton aria-label="Expand sidebar" onClick={onToggle}>
+            <PanelLeftOpen className="h-4 w-4" />
+          </IconButton>
+        </TooltipTrigger>
+        <Tip title="Expand sidebar" />
+      </Tooltip>
       <span className="h-px w-8 bg-line-subtle" aria-hidden />
 
       <nav className="flex flex-col items-center gap-2" aria-label="Main">
@@ -144,14 +170,14 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                   <img src={c.logo} alt="" className="h-5 w-5" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right">{titleOf(c.id)}</TooltipContent>
+              <Tip title={titleOf(c.id)} hint={c.subtitle} />
             </Tooltip>
           );
         })}
 
         <span className="h-px w-8 bg-line-subtle" aria-hidden />
 
-        {MORE_LINKS.map(({ to, label, icon: Icon }) => (
+        {MORE_LINKS.map(({ to, label, hint, icon: Icon }) => (
           <Tooltip key={to}>
             <TooltipTrigger asChild>
               <NavLink
@@ -172,7 +198,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                 )}
               </NavLink>
             </TooltipTrigger>
-            <TooltipContent side="right">{label}</TooltipContent>
+            <Tip title={label} hint={hint} />
           </Tooltip>
         ))}
       </nav>

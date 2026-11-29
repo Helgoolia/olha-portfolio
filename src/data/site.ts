@@ -18,11 +18,12 @@ export const SIDEBAR_CASES = [
 
 export const DEFAULT_CASE = SIDEBAR_CASES[0].id;
 
-export type MoreLink = { to: string; label: string; icon: LucideIcon };
+/** `hint` = the second line of the collapsed-sidebar tooltip. */
+export type MoreLink = { to: string; label: string; hint: string; icon: LucideIcon };
 
 /** "More" pages. /ai-workflow keeps the old #ai-workflow anchor's name, which was sent in cover letters. */
 export const MORE_LINKS: MoreLink[] = [
-  { to: "/ai-workflow", label: "How I work with AI", icon: Sparkles },
-  { to: "/illustrations", label: "Illustrations", icon: Palette },
-  { to: "/about", label: "About", icon: User },
+  { to: "/ai-workflow", label: "How I work with AI", hint: "Process and tools", icon: Sparkles },
+  { to: "/illustrations", label: "Illustrations", hint: "Vector characters, a hobby", icon: Palette },
+  { to: "/about", label: "About", hint: "Experience and skills", icon: User },
 ];
