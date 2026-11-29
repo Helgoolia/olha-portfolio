@@ -2,8 +2,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { projects, visibleProjects } from "@/data/projects";
 import { useInView } from "@/hooks/useInView";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import CaseGallery from "@/components/CaseGallery";
 import { useEffect } from "react";
 
@@ -33,8 +31,7 @@ const CaseStudy = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="pt-16">
+      <div>
         {/* Кнопка "Назад" */}
         <div className="max-w-7xl mx-auto px-6 py-6 md:py-8">
           <button
@@ -191,8 +188,7 @@ const CaseStudy = () => {
             <div />
           )}
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 };

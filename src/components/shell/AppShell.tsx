@@ -1,0 +1,54 @@
+import { useEffect, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { Sidebar } from "./Sidebar";
+import { CvButton, Monogram, SocialLinks } from "./parts";
+
+/**
+ * App layout of the redesign (Figma: Portfolio Website → Site Pages v2).
+ * - lg and up: sticky sidebar (288, or the 64 rail) + scrolling content.
+ * - below lg: sticky top bar + content + footer.
+ * The collapsed sidebar isn't remembered between visits: each visit starts expanded.
+ * The homepage always shows the full sidebar (its case list is the selector).
+ */
+export function AppShell() {
+  const { pathname } = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
+  const onHome = pathname === "/";
+
+  // New page → start at the top (switching the homepage preview keeps the scroll: same pathname)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <div className="flex min-h-screen w-full bg-canvas">
+      <Sidebar collapsed={collapsed && !onHome} canCollapse={!onHome} onToggle={() => setCollapsed((c) => !c)} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileTopBar />
+        <main className="min-w-0 flex-1">
+          <Outlet />
+        </main>
+        <footer className="border-t border-line-subtle bg-sidebar-bg px-4 pb-8 pt-6 lg:hidden">
+          <SocialLinks />
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/** Mobile top bar (Figma: Top bar). The profile leads home; CV opens in a new tab. */
+function MobileTopBar() {
+  return (
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line-subtle bg-sidebar-bg px-4 py-3 lg:hidden">
+      <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Monogram />
+        <span className="flex flex-col gap-0.5">
+          <span className="font-heading text-name text-content-primary">Olha Zadnieprian</span>
+          <span className="text-xs text-content-secondary">Product Designer</span>
+        </span>
+      </Link>
+      <CvButton />
+    </header>
+  );
+}

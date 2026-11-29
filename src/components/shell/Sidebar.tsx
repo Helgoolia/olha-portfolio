@@ -1,0 +1,183 @@
+import { Link, NavLink } from "react-router-dom";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { projects } from "@/data/projects";
+import { MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ActiveBar, CaseTile, CvButton, IconButton, Monogram, SocialLinks } from "./parts";
+import { useCaseNavigation } from "./useCaseNavigation";
+
+const titleOf = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
+
+/** Item states (Figma): Hover → surface/hover, Pressed → surface/pressed, Active → accent/subtle + bar. */
+const itemBase =
+  "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+const GroupLabel = ({ children }: { children: string }) => (
+  <p className="pl-2 text-overline uppercase text-content-tertiary">{children}</p>
+);
+
+type Props = { collapsed: boolean; canCollapse: boolean; onToggle: () => void };
+
+/** Desktop sidebar (Figma: Sidebar 288 / Sidebar (collapsed) 64). Sticky, only the content scrolls. */
+export function Sidebar({ collapsed, canCollapse, onToggle }: Props) {
+  const { activeCase, openCase } = useCaseNavigation();
+  return collapsed ? (
+    <Collapsed activeCase={activeCase} openCase={openCase} onToggle={onToggle} />
+  ) : (
+    <Expanded activeCase={activeCase} openCase={openCase} canCollapse={canCollapse} onToggle={onToggle} />
+  );
+}
+
+type NavProps = { activeCase: string | null; openCase: (id: string) => void };
+
+function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { canCollapse: boolean; onToggle: () => void }) {
+  return (
+    <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-sidebar-bg px-2 py-4 lg:flex">
+      <div className="flex items-center gap-3 border-b border-line-subtle pb-4 pl-1">
+        <Link to="/" className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Monogram />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate font-heading text-name text-content-primary">Olha Zadnieprian</span>
+            <span className="text-xs text-content-secondary">Product Designer</span>
+          </span>
+        </Link>
+        {canCollapse && (
+          <IconButton aria-label="Collapse sidebar" onClick={onToggle}>
+            <PanelLeftClose className="h-4 w-4" />
+          </IconButton>
+        )}
+      </div>
+
+      <nav className="flex flex-col gap-6" aria-label="Main">
+        <div className="flex flex-col gap-2">
+          <GroupLabel>Cases</GroupLabel>
+          <ul className="flex flex-col gap-1">
+            {SIDEBAR_CASES.map((c) => {
+              const active = activeCase === c.id;
+              return (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => openCase(c.id)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(itemBase, active && "bg-brand-subtle hover:bg-brand-subtle")}
+                  >
+                    {active && <ActiveBar className="-left-2" />}
+                    <CaseTile logo={c.logo} size={32} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-sm font-medium text-content-primary">{titleOf(c.id)}</span>
+                      <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <GroupLabel>More</GroupLabel>
+          <ul className="flex flex-col gap-1">
+            {MORE_LINKS.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <NavLink to={to} className={({ isActive }) => cn(itemBase, isActive && "bg-brand-subtle hover:bg-brand-subtle")}>
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <ActiveBar className="-left-2" />}
+                      <span className="flex w-8 justify-center text-content-secondary">
+                        <Icon className="h-4 w-4" aria-hidden />
+                      </span>
+                      <span className="text-sm text-content-primary">{label}</span>
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
+      <div className="mt-auto flex flex-col gap-4 pl-2">
+        <p className="flex items-center gap-2 text-xs text-content-secondary">
+          <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
+          Open to full-time roles
+        </p>
+        <CvButton className="w-full" />
+        <SocialLinks className="gap-3 border-t border-line-subtle pt-4" />
+      </div>
+    </aside>
+  );
+}
+
+/** Collapsed rail: tiles and icons with tooltips; same 40 px plates, active = tint + bar on the rail edge. */
+function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: () => void }) {
+  return (
+    <aside className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-sidebar-bg py-4 lg:flex">
+      <Link to="/" aria-label="Home" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Monogram />
+      </Link>
+      <IconButton aria-label="Expand sidebar" onClick={onToggle}>
+        <PanelLeftOpen className="h-4 w-4" />
+      </IconButton>
+      <span className="h-px w-8 bg-line-subtle" aria-hidden />
+
+      <nav className="flex flex-col items-center gap-2" aria-label="Main">
+        {SIDEBAR_CASES.map((c) => {
+          const active = activeCase === c.id;
+          return (
+            <Tooltip key={c.id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => openCase(c.id)}
+                  aria-label={titleOf(c.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex h-10 w-10 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active
+                      ? "border-line bg-brand-subtle"
+                      : "border-line-subtle bg-surface hover:bg-surface-hover active:bg-surface-pressed",
+                  )}
+                >
+                  {active && <ActiveBar className="-left-3" />}
+                  <img src={c.logo} alt="" className="h-5 w-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">{titleOf(c.id)}</TooltipContent>
+            </Tooltip>
+          );
+        })}
+
+        <span className="h-px w-8 bg-line-subtle" aria-hidden />
+
+        {MORE_LINKS.map(({ to, label, icon: Icon }) => (
+          <Tooltip key={to}>
+            <TooltipTrigger asChild>
+              <NavLink
+                to={to}
+                aria-label={label}
+                className={({ isActive }) =>
+                  cn(
+                    "relative flex h-8 w-8 items-center justify-center rounded-sm text-content-secondary transition-colors hover:bg-surface-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isActive && "bg-brand-subtle text-content-primary hover:bg-brand-subtle",
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && <ActiveBar className="-left-4" />}
+                    <Icon className="h-4 w-4" aria-hidden />
+                  </>
+                )}
+              </NavLink>
+            </TooltipTrigger>
+            <TooltipContent side="right">{label}</TooltipContent>
+          </Tooltip>
+        ))}
+      </nav>
+
+      <CvButton className="mt-auto" arrow={false} />
+    </aside>
+  );
+}
