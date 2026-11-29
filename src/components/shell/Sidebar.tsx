@@ -14,7 +14,7 @@ const titleOf = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
 const itemBase =
   "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Figma: Tooltip (Lines=Two / One) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
+/** Collapsed rail only. Figma: Tooltip (Lines=Two for cases, One for More and the expand/collapse icon) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
 // Portal: the sticky sidebar is its own stacking context, so an in-place tooltip would slide under the content
 const Tip = ({ title, hint }: { title: string; hint?: string }) => (
   <TooltipPortal>
@@ -177,7 +177,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
 
         <span className="h-px w-8 bg-line-subtle" aria-hidden />
 
-        {MORE_LINKS.map(({ to, label, hint, icon: Icon }) => (
+        {MORE_LINKS.map(({ to, label, icon: Icon }) => (
           <Tooltip key={to}>
             <TooltipTrigger asChild>
               <NavLink
@@ -198,7 +198,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                 )}
               </NavLink>
             </TooltipTrigger>
-            <Tip title={label} hint={hint} />
+            <Tip title={label} />
           </Tooltip>
         ))}
       </nav>
