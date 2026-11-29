@@ -52,6 +52,35 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         "surface-elevated": "hsl(var(--surface-elevated))",
+        // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, bg-surface-hover, text-tertiary, text-accent-text…
+        canvas: "hsl(var(--bg-canvas) / <alpha-value>)",
+        "sidebar-bg": "hsl(var(--bg-sidebar) / <alpha-value>)",
+        surface: {
+          DEFAULT: "hsl(var(--surface-default) / <alpha-value>)",
+          raised: "hsl(var(--surface-raised) / <alpha-value>)",
+          hover: "hsl(var(--surface-hover) / <alpha-value>)",
+          pressed: "hsl(var(--surface-pressed) / <alpha-value>)",
+        },
+        line: {
+          DEFAULT: "hsl(var(--border-default) / <alpha-value>)",
+          subtle: "hsl(var(--border-subtle) / 0.5)",
+        },
+        content: {
+          primary: "hsl(var(--text-primary) / <alpha-value>)",
+          secondary: "hsl(var(--text-secondary) / <alpha-value>)",
+          tertiary: "hsl(var(--text-tertiary) / <alpha-value>)",
+        },
+        brand: {
+          DEFAULT: "hsl(var(--accent-default) / <alpha-value>)",
+          hover: "hsl(var(--accent-hover) / <alpha-value>)",
+          pressed: "hsl(var(--accent-pressed) / <alpha-value>)",
+          subtle: "hsl(var(--accent-default) / 0.08)",
+          text: "hsl(var(--accent-text) / <alpha-value>)",
+          "text-hover": "hsl(var(--accent-text-hover) / <alpha-value>)",
+          "text-pressed": "hsl(var(--accent-text-pressed) / <alpha-value>)",
+        },
+        success: "hsl(var(--status-success) / <alpha-value>)",
+        bezel: "hsl(var(--device-bezel) / <alpha-value>)",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -63,10 +92,23 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // Figma radius/*: sm 8 · md 10 · lg 16 (cards lg, buttons and rows md, chips sm)
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "16px",
+        md: "10px",
+        sm: "8px",
+      },
+      // Figma text styles. Spacing needs nothing: Figma space/N = Tailwind N (×4 px), incl. 0.5 and 1.5.
+      fontSize: {
+        "page": ["32px", { lineHeight: "40px", fontWeight: "700" }],          // Heading/Page (Space Grotesk)
+        "title": ["24px", { lineHeight: "32px", fontWeight: "700" }],         // Heading/Title
+        "lead": ["18px", { lineHeight: "24px", fontWeight: "500" }],          // Heading/Lead
+        "name": ["16px", { lineHeight: "20px", fontWeight: "700" }],          // Heading/Name
+        "overline": ["11px", { lineHeight: "16px", fontWeight: "500", letterSpacing: "0.08em" }], // Label/Overline (+ uppercase)
+        "button-s": ["13px", { lineHeight: "16px", fontWeight: "500" }],      // Label/Button S
+        "button-m": ["14px", { lineHeight: "20px", fontWeight: "600" }],      // Label/Button M
+        "logo": ["13px", { lineHeight: "16px", fontWeight: "700" }],          // Label/Logo (Space Grotesk)
+        // Body/Large = text-base (16/24), Body/Default = text-sm (14/20), Body/Small = text-xs (12/16): Tailwind defaults
       },
       keyframes: {
         "accordion-down": {
