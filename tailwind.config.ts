@@ -105,7 +105,7 @@ export default {
         "title": ["24px", { lineHeight: "32px", fontWeight: "700" }],         // Heading/Title
         "lead": ["18px", { lineHeight: "24px", fontWeight: "500" }],          // Heading/Lead
         "name": ["16px", { lineHeight: "20px", fontWeight: "700" }],          // Heading/Name
-        "overline": ["11px", { lineHeight: "16px", fontWeight: "500", letterSpacing: "0.08em" }], // Label/Overline (+ uppercase)
+        "overline": ["12px", { lineHeight: "16px", fontWeight: "500", letterSpacing: "0.08em" }], // Label/Overline (+ uppercase)
         "button-s": ["13px", { lineHeight: "16px", fontWeight: "500" }],      // Label/Button S
         "button-m": ["14px", { lineHeight: "20px", fontWeight: "600" }],      // Label/Button M
         "logo": ["13px", { lineHeight: "16px", fontWeight: "700" }],          // Label/Logo (Space Grotesk)
