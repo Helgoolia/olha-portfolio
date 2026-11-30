@@ -55,6 +55,7 @@ export default {
         // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, bg-surface-hover, text-tertiary, text-accent-text…
         canvas: "hsl(var(--bg-canvas) / <alpha-value>)",
         "sidebar-bg": "hsl(var(--bg-sidebar) / <alpha-value>)",
+        "sidebar-hover": "hsl(var(--sidebar-hover) / <alpha-value>)",
         surface: {
           DEFAULT: "hsl(var(--surface-default) / <alpha-value>)",
           raised: "hsl(var(--surface-raised) / <alpha-value>)",
@@ -74,7 +75,7 @@ export default {
           DEFAULT: "hsl(var(--accent-default) / <alpha-value>)",
           hover: "hsl(var(--accent-hover) / <alpha-value>)",
           pressed: "hsl(var(--accent-pressed) / <alpha-value>)",
-          subtle: "hsl(var(--accent-default) / 0.08)",
+          subtle: "hsl(var(--accent-default) / 0.16)",
           text: "hsl(var(--accent-text) / <alpha-value>)",
           "text-hover": "hsl(var(--accent-text-hover) / <alpha-value>)",
           "text-pressed": "hsl(var(--accent-text-pressed) / <alpha-value>)",

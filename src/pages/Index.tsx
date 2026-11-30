@@ -1,37 +1,26 @@
-import { useEffect } from "react";
-import Navbar from "@/components/Navbar";
+import { Navigate } from "react-router-dom";
 import Hero from "@/components/Hero";
 import WorkSection from "@/components/WorkSection";
-import AiWorkflowSection from "@/components/AiWorkflowSection";
-import CreativeExperiments from "@/components/CreativeExperiments";
-import AboutSection from "@/components/AboutSection";
-import ContactSection from "@/components/ContactSection";
-import Footer from "@/components/Footer";
+
+/** Old one-page anchors now have their own pages (links to /#ai-workflow went out in cover letters). */
+const OLD_ANCHORS: Record<string, string> = {
+  "ai-workflow": "/ai-workflow",
+  about: "/about",
+  contact: "/about",
+  monsters: "/illustrations",
+  illustrations: "/illustrations",
+};
 
 const Index = () => {
-  // Deep links like /#ai-workflow: scroll to the section once the page has rendered.
-  useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id) return;
-    const t = setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    }, 300);
-    return () => clearTimeout(t);
-  }, []);
+  const anchor = decodeURIComponent(window.location.hash.slice(1));
+  if (OLD_ANCHORS[anchor]) return <Navigate to={OLD_ANCHORS[anchor]} replace />;
 
+  // Temporary: the old hero and case grid inside the new shell. The master-detail homepage comes in redesign PR 3.
   return (
-    <div className="min-h-screen flex flex-col w-full overflow-x-hidden">
-      <Navbar />
-      <main className="flex-grow w-full overflow-x-hidden">
-        <Hero />
-        <WorkSection />
-        <AiWorkflowSection />
-        <CreativeExperiments />
-        <AboutSection />
-        <ContactSection />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <Hero />
+      <WorkSection />
+    </>
   );
 };
 
