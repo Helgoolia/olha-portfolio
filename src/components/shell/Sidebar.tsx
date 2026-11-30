@@ -10,9 +10,9 @@ import { useCaseNavigation } from "./useCaseNavigation";
 
 const titleOf = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
 
-/** Item states (Figma): Hover → surface/hover, Pressed → surface/pressed, Active → accent/subtle + bar. */
+/** Item states (Figma): Hover → sidebar/hover, Pressed → surface/pressed, Active → accent/subtle + bar. */
 const itemBase =
-  "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-sidebar-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Collapsed rail only, for the 6 menu items. Figma: Tooltip (Lines=Two for cases, One for More) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
 // Portal: the sticky sidebar is its own stacking context, so an in-place tooltip would slide under the content
@@ -120,7 +120,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
           Open to full-time roles
         </p>
         <CvButton className="w-full" />
-        <SocialLinks className="gap-3 border-t border-line-subtle pt-4" />
+        <SocialLinks className="justify-between border-t border-line-subtle pt-4" />
       </div>
     </aside>
   );
@@ -178,7 +178,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                   to={to}
                   aria-label={label}
                   className={cn(
-                    "relative flex h-8 w-8 items-center justify-center rounded-sm text-content-secondary transition-colors hover:bg-surface-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative flex h-8 w-8 items-center justify-center rounded-sm text-content-secondary transition-colors hover:bg-sidebar-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active && "bg-brand-subtle text-brand-text hover:bg-brand-subtle hover:text-brand-text",
                   )}
                 >

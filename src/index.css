@@ -38,6 +38,7 @@
     --surface-raised: var(--gray-850);
     --surface-hover: var(--gray-750);
     --surface-pressed: var(--gray-800);
+    --sidebar-hover: var(--gray-850); /* sidebar rows: quieter than surface/hover so it doesn't read as the active tint */
     --border-default: var(--gray-750);
     --border-subtle: 232 17.4% 18%; /* gray/800-a50: #262836, used at 50% */
     --text-primary: var(--gray-100);

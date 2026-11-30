@@ -55,6 +55,7 @@ export default {
         // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, bg-surface-hover, text-tertiary, text-accent-text…
         canvas: "hsl(var(--bg-canvas) / <alpha-value>)",
         "sidebar-bg": "hsl(var(--bg-sidebar) / <alpha-value>)",
+        "sidebar-hover": "hsl(var(--sidebar-hover) / <alpha-value>)",
         surface: {
           DEFAULT: "hsl(var(--surface-default) / <alpha-value>)",
           raised: "hsl(var(--surface-raised) / <alpha-value>)",
