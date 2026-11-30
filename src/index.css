@@ -138,7 +138,7 @@
   }
 }
 
-/* Homepage cover: the wide art (2880×1200) is used when the cover box is at least 2:1 (below that the Book & Bite title would touch the edges),
+/* Homepage cover: the wide art (2880×1200) is used when the cover box is at least 2:1 (below that the Book&Bite title would touch the edges),
    cropped from the sides and the bottom; narrower boxes get the 1920×1500 cover. */
 @layer components {
   .cover-box { container-type: size; }

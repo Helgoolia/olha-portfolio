@@ -193,7 +193,7 @@ export const projects: Project[] = [
   },
   {
     id: "book-and-bite",
-    title: "Book & Bite",
+    title: "Book&Bite",
     description: "Restaurant discovery and table booking in one flow, down to choosing a table on the hall map.",
     type: "Mobile app · Concept",
     role: "Product designer (personal project)",
