@@ -97,7 +97,7 @@ function Facts({ project }: { project: Project }) {
 const Prose = ({ label, children }: { label: string; children: string }) => (
   <div className="flex flex-col gap-3">
     <h2 className={cn(overline, "text-brand-text")}>{label}</h2>
-    <p className="text-base text-content-secondary">{children}</p>
+    <p className="text-pretty text-base text-content-secondary">{children}</p>
   </div>
 );
 
@@ -117,7 +117,7 @@ function KeyDecisions({ decisions }: { decisions: string[] }) {
   return (
     <section className="flex flex-col gap-4">
       <h2 className={sectionTitle}>Key decisions</h2>
-      <ul>
+      <ul className="border-b border-line-subtle">
         {decisions.map((d) => (
           <li key={d} className="border-t border-line-subtle py-4 text-base text-content-secondary">
             {d}
@@ -135,7 +135,7 @@ function Flow({ src, title }: { src: string; title: string }) {
     <section className="flex flex-col gap-4">
       <h2 className={sectionTitle}>{title}</h2>
       {/* Desktop: the diagram fits the panel. Mobile: it keeps its size and the panel scrolls sideways. */}
-      <div className="overflow-x-auto rounded-lg bg-sidebar-bg p-4 lg:overflow-visible lg:px-6 lg:py-8">
+      <div className="scrollbar-none overflow-x-auto rounded-lg bg-sidebar-bg p-4 lg:overflow-visible lg:px-6 lg:py-8">
         <img src={src} alt={`${title} diagram`} className="block h-[322px] w-auto max-w-none rounded-sm lg:h-auto lg:w-full lg:rounded-md" />
       </div>
     </section>
@@ -158,9 +158,12 @@ const BreakAfterColon = ({ text }: { text: string }) => {
 
 /** Figma: Gallery / Phone screen. 4px bezel, screen ratio 786:1704, corners and island scale with the width. */
 const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
-  <div className="relative w-full rounded-[15.7cqw] border border-line-subtle bg-bezel p-1 [container-type:inline-size]">
-    <img src={src} alt={alt} loading="lazy" className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover" />
-    <span aria-hidden className="absolute left-1/2 top-[4cqw] h-[9cqw] w-[31cqw] -translate-x-1/2 rounded-full bg-bezel" />
+  // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
+  <div className="w-full [container-type:inline-size]">
+    <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
+      <img src={src} alt={alt} loading="lazy" className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover" />
+      <span aria-hidden className="absolute left-1/2 top-[4cqw] h-[9cqw] w-[31cqw] -translate-x-1/2 rounded-full bg-bezel" />
+    </div>
   </div>
 );
 
@@ -187,7 +190,7 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
       </h2>
       {/* Desktop: one row, phones share the width (198 with the sidebar open, ~243 collapsed).
           Mobile: a sideways scroll of 198px phones that bleeds to the screen edge. */}
-      <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 scroll-px-4 lg:mx-0 lg:snap-none lg:gap-6 lg:overflow-visible lg:px-0">
+      <ul className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 scroll-px-4 lg:mx-0 lg:snap-none lg:gap-6 lg:overflow-visible lg:px-0">
         {items.map(({ src, label }) => (
           <li key={src} className="relative flex w-[198px] shrink-0 snap-start flex-col gap-3 lg:w-auto lg:min-w-0 lg:flex-1 lg:items-center lg:gap-4">
             <div className="flex w-full flex-col gap-3 lg:max-w-[243px] lg:gap-4">

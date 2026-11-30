@@ -80,7 +80,7 @@ export const projects: Project[] = [
     role: "Product designer (freelance)",
     tags: ["Health & Fitness", "Gamification", "Community"],
     problem:
-      "The walking community ran its daily practice across five tools: a Telegram channel for news, a Telegram chat per city, a Telegram bot for audio, any step tracker plus a screenshot sent to a curator, and a Google Sheet where admins tallied the rating. Progress was hard to see, the rules (7 km at 5 km/h, a monthly 9-day quest) were easy to break without noticing, and a city's shared progress lived only in chat posts.",
+      "The walking community ran its daily practice across five tools: a Telegram channel for news, a Telegram chat per city, a Telegram bot for audio, any step tracker plus a screenshot sent to a curator, and a Google Sheet where admins tallied the rating. Progress was hard to see, the rules (7\u00a0km at 5\u00a0km/h, a monthly 9-day quest) were easy to break without noticing, and a city's shared progress lived only in chat posts.",
     scope: "Audit of the existing journey, UX flows, UI, design system",
     timeline: "17 weeks",
     solution:
