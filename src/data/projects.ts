@@ -5,6 +5,8 @@ export interface Project {
   type: string;
   tags: string[];
   problem: string;
+  /** My role, shown first in the facts card. */
+  role?: string;
   /** What I did on the project (shown as "Scope"). */
   scope: string;
   /** Year and duration, e.g. "2026 · 17 weeks". */
@@ -43,6 +45,11 @@ export interface GalleryGroup {
   extraTokens?: { hex: string; name: string; role: string }[];
   /** `tokens` only: one-line explanation above the table. */
   note?: string;
+  /** Shorter title and note for mobile (e.g. "Design system"). */
+  captionShort?: string;
+  noteShort?: string;
+  /** `tokens` only: names of the tokens shown on mobile before "Show all". */
+  keyTokens?: string[];
   /** `page` only: collapsed top of the page with the fade baked in. */
   preview?: string[];
   /** Natural widths of `images`, used by `states` to keep one scale. */
@@ -68,20 +75,21 @@ export const projects: Project[] = [
     id: "nava",
     title: "Nava",
     description:
-      "A gamified walking app: a daily walk with audio practices, energy, and personal and city ratings on one shared map.",
-    type: "Mobile App · Commercial",
+      "A walking game: daily walks with audio practices earn energy for you and your city.",
+    type: "Mobile app · Commercial",
+    role: "Product designer (freelance)",
     tags: ["Health & Fitness", "Gamification", "Community"],
     problem:
-      "The walking community ran its daily practice across five tools: a Telegram channel for news, a Telegram chat per city, a Telegram bot for audio, any step tracker plus a screenshot sent to a curator, and a Google Sheet where admins tallied the rating. Progress was hard to see, the rules (7 km at 5 km/h, a monthly 9-day quest) were easy to break without noticing, and a city's shared progress lived only in chat posts.",
+      "The walking community ran its daily practice across five tools: a Telegram channel for news, a Telegram chat per city, a Telegram bot for audio, any step tracker plus a screenshot sent to a curator, and a Google Sheet where admins tallied the rating. Progress was hard to see, the rules (7\u00a0km at 5\u00a0km/h, a monthly 9-day quest) were easy to break without noticing, and a city's overall progress lived only in chat posts.",
     scope: "Audit of the existing journey, UX flows, UI, design system",
     timeline: "17 weeks",
     solution:
-      "One app built around a daily core loop: start a walk, listen, keep the pace, earn energy, grow. Each old tool found a place inside it: distance and pace are counted automatically, the player runs inside the walk, the quest calendar replaces the channel, the rating is calculated on the server, and the city chat and feed sit one tab away. Personal energy lights up the city on a shared planet map, so every walk counts twice: for the walker and for their city.",
+      "One app built around a daily core loop: start a walk, listen, keep the pace, earn energy, grow. Each old tool found a place inside it: distance and pace are counted automatically, the player runs inside the walk, the quest calendar replaces the channel, the rating is calculated on the server, and the city chat and feed sit one tab away. Personal energy lights up the city on the planet map, so every walk counts twice: for the walker and for their city.",
     decisions: [
-      "One core loop for free walks and quests — users learn the rules once",
+      "One core loop for free walks and quests, so users learn the rules once",
       "Every quest day has an explicit state (in progress, at risk, out, saved by subscription), with a warning before progress is lost",
       "Energy is shown wherever it is earned: after a walk, on Home and in achievements",
-      "City and planet views connect personal progress to a shared goal",
+      "City and planet views show how each walk adds to the city's progress",
       "Edge cases designed up front: no internet, location off, deleted accounts",
     ],
     behance: "https://www.behance.net/gallery/257722479/Nava-Walking-Game-Mobile-App",
@@ -112,6 +120,10 @@ export const projects: Project[] = [
         caption: "Design system: tokens mapped to shadcn/ui",
         kind: "tokens",
         images: [],
+        captionShort: "Design system",
+        noteShort:
+          "Tokens mapped to shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library.",
+        keyTokens: ["Surface/Background", "Surface/Card", "Content/Foreground", "Brand/Primary", "Brand/Secondary"],
         note: "The brief asked for a system based on shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library; product-specific tokens are added only where the brand and walking states need them.",
         tokens: [
           { hex: "#090E1A", name: "Surface/Background", role: "background" },

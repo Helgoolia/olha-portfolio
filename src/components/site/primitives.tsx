@@ -24,6 +24,10 @@ export const TagList = ({ tags, className }: { tags: string[]; className?: strin
 export const primaryButton =
   "inline-flex items-center justify-center gap-1 rounded-md bg-brand px-5 py-3 text-button-m text-content-primary transition-colors hover:bg-brand-hover active:bg-brand-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
+/** Secondary M button (Figma: Button, Secondary): action next to the main one (Full case on Behance). */
+export const secondaryButton =
+  "inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-5 py-3 text-button-m text-content-primary transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+
 export const OpenCaseLink = ({ id, className }: { id: string; className?: string }) => (
   <Link to={`/project/${id}`} className={cn(primaryButton, className)}>
     Open case

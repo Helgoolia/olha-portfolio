@@ -35,21 +35,38 @@ const GroupLabel = ({ children }: { children: string }) => (
 
 type Props = { collapsed: boolean; canCollapse: boolean; onToggle: () => void };
 
-/** Desktop sidebar (Figma: Sidebar 288 / Sidebar (collapsed) 64). Sticky, only the content scrolls. */
+/**
+ * Desktop sidebar (Figma: Sidebar 288 / Sidebar (collapsed) 64). Sticky, only the content scrolls.
+ * Collapse/expand mirrors the Figma prototype (Smart animate, ease in-out, 250 ms): the panel's width animates,
+ * the content swaps and fades in (expanding reveals it as the panel grows). No motion with prefers-reduced-motion.
+ */
 export function Sidebar({ collapsed, canCollapse, onToggle }: Props) {
   const { activeCase, openCase } = useCaseNavigation();
-  return collapsed ? (
-    <Collapsed activeCase={activeCase} openCase={openCase} onToggle={onToggle} />
-  ) : (
-    <Expanded activeCase={activeCase} openCase={openCase} canCollapse={canCollapse} onToggle={onToggle} />
+  return (
+    <div
+      className={cn(
+        "sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-line bg-sidebar-bg transition-[width] ease-in-out motion-reduce:transition-none lg:block",
+        collapsed ? "w-16" : "w-72",
+      )}
+      style={{ transitionDuration: "250ms" }}
+    >
+      {collapsed ? (
+        <Collapsed key="collapsed" activeCase={activeCase} openCase={openCase} onToggle={onToggle} />
+      ) : (
+        <Expanded key="expanded" activeCase={activeCase} openCase={openCase} canCollapse={canCollapse} onToggle={onToggle} />
+      )}
+    </div>
   );
 }
+
+/** Content fades in after a collapse/expand swap. */
+const swapIn = "animate-in fade-in duration-200 motion-reduce:animate-none";
 
 type NavProps = { activeCase: string | null; openCase: (id: string) => void };
 
 function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { canCollapse: boolean; onToggle: () => void }) {
   return (
-    <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-sidebar-bg px-2 py-4 lg:flex">
+    <aside className={cn("flex h-full w-72 flex-col gap-4 overflow-y-auto px-2 py-4", swapIn)}>
       <div className="flex items-center gap-3 border-b border-line-subtle pb-4 pl-1">
         <Link to="/" className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Monogram />
@@ -126,7 +143,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
 function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: () => void }) {
   const { pathname } = useLocation();
   return (
-    <aside className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-sidebar-bg py-4 lg:flex">
+    <aside className={cn("flex h-full w-16 flex-col items-center gap-2 overflow-y-auto py-4", swapIn)}>
       <Link to="/" aria-label="Home" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Monogram />
       </Link>

@@ -148,3 +148,9 @@
     .cover-box .cover-narrow { display: none; }
   }
 }
+
+/* Sideways scroll rows (flow panel, phones on mobile): swipe or trackpad, no browser scrollbar. */
+@layer utilities {
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
