@@ -21,8 +21,8 @@ const LAST_ROLE = "Last role: UX/UI Designer at MW MEDIA Global, an AI SaaS star
 
 const CASES = SIDEBAR_CASES.map((c) => ({ ...c, project: projects.find((p) => p.id === c.id)! }));
 
-/** Cover crop as in Figma: full width, anchored near the top so the logo and phone stay in frame. */
-const coverImg = "h-full w-full object-cover object-[50%_7%]";
+/** Cover crop as in Figma: full width, pinned to the top, only the bottom is cut (equal margins around the background title). */
+const coverImg = "h-full w-full object-cover object-top";
 
 const Intro = ({ small }: { small?: boolean }) => (
   <div className="flex min-w-0 flex-1 flex-col gap-3">
