@@ -74,7 +74,7 @@ export default {
           DEFAULT: "hsl(var(--accent-default) / <alpha-value>)",
           hover: "hsl(var(--accent-hover) / <alpha-value>)",
           pressed: "hsl(var(--accent-pressed) / <alpha-value>)",
-          subtle: "hsl(var(--accent-default) / 0.08)",
+          subtle: "hsl(var(--accent-default) / 0.16)",
           text: "hsl(var(--accent-text) / <alpha-value>)",
           "text-hover": "hsl(var(--accent-text-hover) / <alpha-value>)",
           "text-pressed": "hsl(var(--accent-text-pressed) / <alpha-value>)",
