@@ -23,6 +23,8 @@ const CASES = SIDEBAR_CASES.map((c) => ({ ...c, project: projects.find((p) => p.
 
 /** Cover crop as in Figma: full width, pinned to the top, only the bottom is cut (equal margins around the background title). */
 const coverImg = "h-full w-full object-cover object-top";
+/** Wide art next to each cover: /projects/Nava/cover.webp → /projects/Nava/cover-wide.webp */
+const coverWide = (cover: string) => cover.replace(/\.webp$/, "-wide.webp");
 
 const Intro = ({ small }: { small?: boolean }) => (
   <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -53,19 +55,19 @@ function DesktopHome({ project }: { project: Project }) {
         to={`/project/${project.id}`}
         tabIndex={-1}
         aria-hidden
-        className="relative min-h-[320px] flex-1 overflow-hidden rounded-lg border border-line"
+        className="cover-box relative min-h-[320px] flex-1 overflow-hidden rounded-lg border border-line"
       >
         {CASES.map(({ id, project: p }) => (
-          <img
+          <div
             key={id}
-            src={p.cover}
-            alt=""
             className={cn(
-              coverImg,
               "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
               id === project.id ? "opacity-100" : "opacity-0",
             )}
-          />
+          >
+            <img src={p.cover} alt="" className={cn(coverImg, "cover-narrow")} />
+            <img src={coverWide(p.cover)} alt="" className={cn(coverImg, "cover-wide")} />
+          </div>
         ))}
       </Link>
 
