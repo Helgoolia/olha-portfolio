@@ -62,7 +62,7 @@ function CaseHeader({ project }: { project: Project }) {
             <p className={cn(overline, "text-content-tertiary lg:hidden")}>{project.type}</p>
             <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
           </div>
-          <p className="max-w-[760px] font-heading text-lead text-content-primary">{project.description}</p>
+          <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
           <TagList tags={project.tags} />
         </div>
         <div className="flex flex-col gap-3 lg:shrink-0 lg:items-end lg:justify-end lg:pt-3">
@@ -120,7 +120,7 @@ function KeyDecisions({ decisions }: { decisions: string[] }) {
       <h2 className={sectionTitle}>Key decisions</h2>
       <ul className="border-b border-line-subtle">
         {decisions.map((d) => (
-          <li key={d} className="border-t border-line-subtle py-4 text-base text-content-secondary">
+          <li key={d} className="text-pretty border-t border-line-subtle py-4 text-base text-content-secondary">
             {d}
           </li>
         ))}
@@ -170,7 +170,7 @@ const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
 
 function ScreenLabel({ before, after }: { before?: string; after: string }) {
   return (
-    <p className="flex flex-col gap-1 text-sm">
+    <p className="flex flex-col gap-1 text-pretty text-sm">
       {before && (
         <span className="text-content-tertiary line-through">
           <span className="sr-only">Before: </span>
