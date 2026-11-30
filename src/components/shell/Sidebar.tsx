@@ -1,5 +1,5 @@
-import { Link, NavLink } from "react-router-dom";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { ArrowLeftToLine, ArrowRightFromLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { projects } from "@/data/projects";
 import { MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
@@ -14,7 +14,7 @@ const titleOf = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
 const itemBase =
   "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Collapsed rail only. Figma: Tooltip (Lines=Two for cases, One for More and the expand/collapse icon) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
+/** Collapsed rail only, for the 6 menu items. Figma: Tooltip (Lines=Two for cases, One for More) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
 // Portal: the sticky sidebar is its own stacking context, so an in-place tooltip would slide under the content
 const Tip = ({ title, hint }: { title: string; hint?: string }) => (
   <TooltipPortal>
@@ -59,14 +59,9 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
           </span>
         </Link>
         {canCollapse && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton aria-label="Collapse sidebar" onClick={onToggle}>
-                <PanelLeftClose className="h-4 w-4" />
-              </IconButton>
-            </TooltipTrigger>
-            <Tip title="Collapse sidebar" />
-          </Tooltip>
+          <IconButton aria-label="Collapse sidebar" onClick={onToggle}>
+            <ArrowLeftToLine className="h-4 w-4" />
+          </IconButton>
         )}
       </div>
 
@@ -133,19 +128,15 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
 
 /** Collapsed rail: tiles and icons with tooltips; same 40 px plates, active = tint + bar on the rail edge. */
 function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: () => void }) {
+  const { pathname } = useLocation();
   return (
     <aside className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-line bg-sidebar-bg py-4 lg:flex">
       <Link to="/" aria-label="Home" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Monogram />
       </Link>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <IconButton aria-label="Expand sidebar" onClick={onToggle}>
-            <PanelLeftOpen className="h-4 w-4" />
-          </IconButton>
-        </TooltipTrigger>
-        <Tip title="Expand sidebar" />
-      </Tooltip>
+      <IconButton aria-label="Expand sidebar" onClick={onToggle}>
+        <ArrowRightFromLine className="h-4 w-4" />
+      </IconButton>
       <span className="h-px w-8 bg-line-subtle" aria-hidden />
 
       <nav className="flex flex-col items-center gap-2" aria-label="Main">
@@ -177,30 +168,28 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
 
         <span className="h-px w-8 bg-line-subtle" aria-hidden />
 
-        {MORE_LINKS.map(({ to, label, icon: Icon }) => (
-          <Tooltip key={to}>
-            <TooltipTrigger asChild>
-              <NavLink
-                to={to}
-                aria-label={label}
-                className={({ isActive }) =>
-                  cn(
+        {MORE_LINKS.map(({ to, label, icon: Icon }) => {
+          // Active is computed here, not via NavLink's className function: TooltipTrigger (asChild) merges className as a string and drops the function.
+          const active = pathname === to;
+          return (
+            <Tooltip key={to}>
+              <TooltipTrigger asChild>
+                <NavLink
+                  to={to}
+                  aria-label={label}
+                  className={cn(
                     "relative flex h-8 w-8 items-center justify-center rounded-sm text-content-secondary transition-colors hover:bg-surface-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isActive && "bg-brand-subtle text-content-primary hover:bg-brand-subtle",
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && <ActiveBar className="-left-4" />}
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </>
-                )}
-              </NavLink>
-            </TooltipTrigger>
-            <Tip title={label} />
-          </Tooltip>
-        ))}
+                    active && "bg-brand-subtle text-brand-text hover:bg-brand-subtle hover:text-brand-text",
+                  )}
+                >
+                  {active && <ActiveBar className="-left-4" />}
+                  <Icon className="h-4 w-4" aria-hidden />
+                </NavLink>
+              </TooltipTrigger>
+              <Tip title={label} />
+            </Tooltip>
+          );
+        })}
       </nav>
 
       <CvButton className="mt-auto" arrow={false} />
