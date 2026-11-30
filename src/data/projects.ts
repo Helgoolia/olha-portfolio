@@ -75,7 +75,7 @@ export const projects: Project[] = [
     id: "nava",
     title: "Nava",
     description:
-      "A gamified walking app: a daily walk with audio practices, energy, and personal and city ratings on one shared map.",
+      "A walking game: daily walks with audio practices earn energy for you and your city on a shared map.",
     type: "Mobile app · Commercial",
     role: "Product designer (freelance)",
     tags: ["Health & Fitness", "Gamification", "Community"],
