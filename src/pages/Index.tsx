@@ -1,6 +1,12 @@
-import { Navigate } from "react-router-dom";
-import Hero from "@/components/Hero";
-import WorkSection from "@/components/WorkSection";
+import { useState } from "react";
+import { Link, NavLink, Navigate } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { projects, type Project } from "@/data/projects";
+import { DEFAULT_CASE, MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
+import { useCaseNavigation } from "@/components/shell/useCaseNavigation";
+import { CaseTile } from "@/components/shell/parts";
+import { OpenCaseLink, StatusCard, TagList } from "@/components/site/primitives";
 
 /** Old one-page anchors now have their own pages (links to /#ai-workflow went out in cover letters). */
 const OLD_ANCHORS: Record<string, string> = {
@@ -11,15 +17,173 @@ const OLD_ANCHORS: Record<string, string> = {
   illustrations: "/illustrations",
 };
 
+const LAST_ROLE = "Last role: UX/UI Designer at MW MEDIA Global, an AI SaaS startup in Germany";
+
+const CASES = SIDEBAR_CASES.map((c) => ({ ...c, project: projects.find((p) => p.id === c.id)! }));
+
+/** Cover crop as in Figma: full width, anchored near the top so the logo and phone stay in frame. */
+const coverImg = "h-full w-full object-cover object-[50%_7%]";
+
+const Intro = ({ small }: { small?: boolean }) => (
+  <div className="flex min-w-0 flex-1 flex-col gap-3">
+    <p className={cn("text-content-secondary", small ? "text-xs" : "text-sm")}>{LAST_ROLE}</p>
+    <h1 className="font-heading text-lead text-content-primary">
+      Mobile and SaaS products for early-stage startups.
+      <br />
+      From first user flows to a dev-ready design system.
+    </h1>
+  </div>
+);
+
+const SectionLabel = ({ children }: { children: string }) => (
+  <h2 className="pl-2 text-overline uppercase text-content-tertiary">{children}</h2>
+);
+
+/** Desktop master-detail: the sidebar case list picks the preview (?case=…); the intro and status stay. */
+function DesktopHome({ project }: { project: Project }) {
+  return (
+    <div className="hidden min-h-screen flex-col gap-6 p-8 lg:flex lg:h-screen">
+      <header className="flex items-start gap-2.5">
+        <Intro />
+        <StatusCard className="shrink-0" />
+      </header>
+
+      {/* All covers stay mounted, so a click swaps instantly (no load on click). */}
+      <Link
+        to={`/project/${project.id}`}
+        tabIndex={-1}
+        aria-hidden
+        className="relative min-h-[320px] flex-1 overflow-hidden rounded-lg border border-line"
+      >
+        {CASES.map(({ id, project: p }) => (
+          <img
+            key={id}
+            src={p.cover}
+            alt=""
+            className={cn(
+              coverImg,
+              "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
+              id === project.id ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ))}
+      </Link>
+
+      <div className="flex items-center justify-between gap-6">
+        <div className="flex min-w-0 flex-col gap-2">
+          <h2 className="font-heading text-title text-content-primary">
+            <Link to={`/project/${project.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {project.title}
+            </Link>
+          </h2>
+          <TagList tags={project.tags} />
+        </div>
+        <OpenCaseLink id={project.id} className="shrink-0" />
+      </div>
+    </div>
+  );
+}
+
+/** Figma: Mobile / Case accordion. One case open at a time; tap toggles. */
+function CaseAccordion({
+  id,
+  logo,
+  subtitle,
+  project,
+  open,
+  onToggle,
+}: (typeof CASES)[number] & { open: boolean; onToggle: () => void }) {
+  const panelId = `case-panel-${id}`;
+  return (
+    <li
+      className={cn(
+        "flex flex-col gap-3 rounded-lg border p-2 transition-colors",
+        open ? "border-line-subtle bg-brand-subtle" : "border-transparent",
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="-m-2 flex items-center gap-3 rounded-lg p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <CaseTile logo={logo} size={40} />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-sm font-medium text-content-primary">{project.title}</span>
+          <span className="truncate text-xs text-content-tertiary">{subtitle}</span>
+        </span>
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 text-content-secondary transition-transform motion-reduce:transition-none", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
+
+      {open && (
+        <div id={panelId} className="flex flex-col gap-3">
+          <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="block h-[214px] overflow-hidden rounded-md">
+            <img src={project.cover} alt="" className={coverImg} />
+          </Link>
+          <TagList tags={project.tags} className="pb-1" />
+          <OpenCaseLink id={id} className="w-full" />
+        </div>
+      )}
+    </li>
+  );
+}
+
+function MobileHome({ initialCase }: { initialCase: string }) {
+  const [openId, setOpenId] = useState<string | null>(initialCase);
+
+  return (
+    <div className="flex flex-col gap-8 px-4 pb-8 pt-6 lg:hidden">
+      <Intro small />
+      <StatusCard />
+
+      <section className="flex flex-col gap-2">
+        <SectionLabel>Cases</SectionLabel>
+        <ul className="flex flex-col gap-2">
+          {CASES.map((c) => (
+            <CaseAccordion key={c.id} {...c} open={openId === c.id} onToggle={() => setOpenId((o) => (o === c.id ? null : c.id))} />
+          ))}
+        </ul>
+      </section>
+
+      <nav aria-label="More" className="flex flex-col gap-2">
+        <SectionLabel>More</SectionLabel>
+        <ul className="flex flex-col gap-2">
+          {MORE_LINKS.map(({ to, label, icon: Icon }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                className="flex items-center gap-4 rounded-md py-2 pl-3 pr-2 text-sm text-content-primary transition-colors active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="flex h-6 w-8 shrink-0 items-center justify-center">
+                  <Icon className="h-5 w-5 text-content-secondary" aria-hidden />
+                </span>
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
 const Index = () => {
+  const { activeCase } = useCaseNavigation();
+
   const anchor = decodeURIComponent(window.location.hash.slice(1));
   if (OLD_ANCHORS[anchor]) return <Navigate to={OLD_ANCHORS[anchor]} replace />;
 
-  // Temporary: the old hero and case grid inside the new shell. The master-detail homepage comes in redesign PR 3.
+  // An unknown ?case= falls back to the default case.
+  const current = CASES.find((c) => c.id === activeCase) ?? CASES.find((c) => c.id === DEFAULT_CASE)!;
+
   return (
     <>
-      <Hero />
-      <WorkSection />
+      <DesktopHome project={current.project} />
+      <MobileHome initialCase={current.id} />
     </>
   );
 };
