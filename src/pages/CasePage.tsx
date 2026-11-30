@@ -23,6 +23,8 @@ const sectionTitle = "font-heading text-title text-content-primary";
 /* ---------- Header ---------- */
 
 function CaseHeader({ project }: { project: Project }) {
+  // "Home" on both sizes; it returns to the homepage preview of this case (mobile: this case open in the accordion).
+  const home = `/?case=${project.id}`;
   const behance = project.behance && (
     <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
       Full case on Behance
@@ -35,10 +37,10 @@ function CaseHeader({ project }: { project: Project }) {
       {/* Desktop: breadcrumb */}
       <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-xs lg:flex">
         <Link
-          to="/"
+          to={home}
           className="rounded-[4px] text-content-tertiary transition-colors hover:text-content-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Cases
+          Home
         </Link>
         <span className="text-content-tertiary" aria-hidden>
           /
@@ -49,7 +51,7 @@ function CaseHeader({ project }: { project: Project }) {
       </nav>
       {/* Mobile: one 40px tap target back to the case list */}
       <Link
-        to="/"
+        to={home}
         className="-ml-0.5 flex h-10 w-fit items-center gap-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
