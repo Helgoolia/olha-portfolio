@@ -115,10 +115,6 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
       </nav>
 
       <div className="mt-auto flex flex-col gap-4 pl-2">
-        <p className="flex items-center gap-2 text-xs text-content-secondary">
-          <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
-          Open to full-time roles
-        </p>
         <CvButton className="w-full" />
         <SocialLinks className="justify-between border-t border-line-subtle pt-4" />
       </div>
