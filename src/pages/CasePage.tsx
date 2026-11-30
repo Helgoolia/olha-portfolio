@@ -16,7 +16,8 @@ import { TagList, secondaryButton } from "@/components/site/primitives";
 
 type Token = { hex: string; name: string; role: string };
 
-const overline = "text-overline uppercase";
+/** Label/Overline is Inter (body font). Explicit, because h2/h3 default to the heading font. */
+const overline = "font-body text-overline uppercase";
 const sectionTitle = "font-heading text-title text-content-primary";
 
 /* ---------- Header ---------- */

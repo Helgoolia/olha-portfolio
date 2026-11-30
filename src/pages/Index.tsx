@@ -38,7 +38,7 @@ const Intro = ({ small }: { small?: boolean }) => (
 );
 
 const SectionLabel = ({ children }: { children: string }) => (
-  <h2 className="pl-2 text-overline uppercase text-content-tertiary">{children}</h2>
+  <h2 className="pl-2 font-body text-overline uppercase text-content-tertiary">{children}</h2>
 );
 
 /** Desktop master-detail: the sidebar case list picks the preview (?case=…); the intro and status stay. */
