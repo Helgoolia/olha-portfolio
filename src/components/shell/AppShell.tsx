@@ -30,7 +30,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className="border-t border-line-subtle bg-sidebar-bg px-4 pb-8 pt-6 lg:hidden">
-          <SocialLinks />
+          <SocialLinks className="justify-between" />
         </footer>
       </div>
     </div>

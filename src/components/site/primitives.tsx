@@ -1,0 +1,77 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/** Fact chip under a case (Figma: Tag). Not clickable. */
+export const Tag = ({ children }: { children: ReactNode }) => (
+  <span className="inline-flex shrink-0 items-center rounded-full border border-line px-3 py-1 text-xs text-content-secondary">
+    {children}
+  </span>
+);
+
+export const TagList = ({ tags, className }: { tags: string[]; className?: string }) => (
+  <ul className={cn("flex flex-wrap gap-2", className)}>
+    {tags.map((t) => (
+      <li key={t}>
+        <Tag>{t}</Tag>
+      </li>
+    ))}
+  </ul>
+);
+
+/** Primary M button (Figma: Button, Primary). Icon colour follows the label. */
+export const primaryButton =
+  "inline-flex items-center justify-center gap-1 rounded-md bg-brand px-5 py-3 text-button-m text-content-primary transition-colors hover:bg-brand-hover active:bg-brand-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+
+export const OpenCaseLink = ({ id, className }: { id: string; className?: string }) => (
+  <Link to={`/project/${id}`} className={cn(primaryButton, className)}>
+    Open case
+    <ArrowRight className="h-4 w-4" aria-hidden />
+  </Link>
+);
+
+/** Kyiv time, e.g. { time: "16:22", offset: "UTC+2" }. */
+function kyivNow() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Kyiv",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "shortOffset",
+  }).formatToParts(new Date());
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return { time: `${get("hour")}:${get("minute")}`, offset: get("timeZoneName").replace("GMT", "UTC") };
+}
+
+/** Figma: Status card. Time is live (Europe/Kyiv) and updates every minute. */
+export function StatusCard({ className }: { className?: string }) {
+  const [now, setNow] = useState(kyivNow);
+
+  useEffect(() => {
+    const tick = () => setNow(kyivNow());
+    // Align to the next minute, then tick every minute.
+    let interval: number | undefined;
+    const timeout = window.setTimeout(() => {
+      tick();
+      interval = window.setInterval(tick, 60_000);
+    }, 60_000 - (Date.now() % 60_000));
+    return () => {
+      window.clearTimeout(timeout);
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  return (
+    <div className={cn("flex flex-col gap-1.5 rounded-lg border border-line px-4 py-3", className)}>
+      <p className="flex items-center gap-2 text-sm font-medium text-content-primary">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden />
+        Available for full-time
+      </p>
+      <p className="text-xs text-content-secondary">
+        Kyiv · <time>{now.time}</time> · {now.offset}
+      </p>
+      <p className="border-t border-line-subtle pt-2 text-xs text-content-tertiary">Replies within 24h</p>
+    </div>
+  );
+}
