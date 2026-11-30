@@ -23,6 +23,8 @@ const sectionTitle = "font-heading text-title text-content-primary";
 /* ---------- Header ---------- */
 
 function CaseHeader({ project }: { project: Project }) {
+  // "Home" on both sizes; it returns to the homepage preview of this case (mobile: this case open in the accordion).
+  const home = `/?case=${project.id}`;
   const behance = project.behance && (
     <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
       Full case on Behance
@@ -35,10 +37,10 @@ function CaseHeader({ project }: { project: Project }) {
       {/* Desktop: breadcrumb */}
       <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-xs lg:flex">
         <Link
-          to="/"
+          to={home}
           className="rounded-[4px] text-content-tertiary transition-colors hover:text-content-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Cases
+          Home
         </Link>
         <span className="text-content-tertiary" aria-hidden>
           /
@@ -49,7 +51,7 @@ function CaseHeader({ project }: { project: Project }) {
       </nav>
       {/* Mobile: one 40px tap target back to the case list */}
       <Link
-        to="/"
+        to={home}
         className="-ml-0.5 flex h-10 w-fit items-center gap-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -62,7 +64,7 @@ function CaseHeader({ project }: { project: Project }) {
             <p className={cn(overline, "text-content-tertiary lg:hidden")}>{project.type}</p>
             <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
           </div>
-          <p className="max-w-[760px] font-heading text-lead text-content-primary">{project.description}</p>
+          <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
           <TagList tags={project.tags} />
         </div>
         <div className="flex flex-col gap-3 lg:shrink-0 lg:items-end lg:justify-end lg:pt-3">
@@ -120,7 +122,7 @@ function KeyDecisions({ decisions }: { decisions: string[] }) {
       <h2 className={sectionTitle}>Key decisions</h2>
       <ul className="border-b border-line-subtle">
         {decisions.map((d) => (
-          <li key={d} className="border-t border-line-subtle py-4 text-base text-content-secondary">
+          <li key={d} className="text-pretty border-t border-line-subtle py-4 text-base text-content-secondary">
             {d}
           </li>
         ))}
@@ -162,7 +164,15 @@ const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
     <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
-      <img src={src} alt={alt} loading="lazy" className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover" />
+      <img
+        src={src}
+        // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
+        srcSet={`${src.replace(/\.webp$/, "-300.webp")} 300w, ${src.replace(/\.webp$/, "-480.webp")} 480w, ${src.replace(/\.webp$/, "-720.webp")} 720w`}
+        sizes="(min-width: 1024px) 243px, 198px"
+        alt={alt}
+        loading="lazy"
+        className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover"
+      />
       <span aria-hidden className="absolute left-1/2 top-[4cqw] h-[9cqw] w-[31cqw] -translate-x-1/2 rounded-full bg-bezel" />
     </div>
   </div>
@@ -170,7 +180,7 @@ const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
 
 function ScreenLabel({ before, after }: { before?: string; after: string }) {
   return (
-    <p className="flex flex-col gap-1 text-sm">
+    <p className="flex flex-col gap-1 text-pretty text-sm">
       {before && (
         <span className="text-content-tertiary line-through">
           <span className="sr-only">Before: </span>
