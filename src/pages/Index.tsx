@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Navigate } from "react-router-dom";
+import { Link, NavLink, Navigate, useSearchParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { projects, type Project } from "@/data/projects";
@@ -134,8 +134,17 @@ function CaseAccordion({
   );
 }
 
-function MobileHome({ initialCase }: { initialCase: string }) {
-  const [openId, setOpenId] = useState<string | null>(initialCase);
+/**
+ * Which case starts open: a shared ?case= link always opens its case; otherwise phones open the first case
+ * (the only visual on the first screen), tablets (640+) start with all closed so the list reads as a list.
+ */
+function initialOpenCase(sharedCase: string | null, fallback: string) {
+  if (sharedCase) return sharedCase;
+  return window.matchMedia("(min-width: 640px)").matches ? null : fallback;
+}
+
+function MobileHome({ sharedCase, fallback }: { sharedCase: string | null; fallback: string }) {
+  const [openId, setOpenId] = useState<string | null>(() => initialOpenCase(sharedCase, fallback));
 
   return (
     <div className="flex flex-col gap-8 px-4 pb-8 pt-6 lg:hidden">
@@ -175,6 +184,7 @@ function MobileHome({ initialCase }: { initialCase: string }) {
 
 const Index = () => {
   const { activeCase } = useCaseNavigation();
+  const [searchParams] = useSearchParams();
 
   const anchor = decodeURIComponent(window.location.hash.slice(1));
   if (OLD_ANCHORS[anchor]) return <Navigate to={OLD_ANCHORS[anchor]} replace />;
@@ -185,7 +195,7 @@ const Index = () => {
   return (
     <>
       <DesktopHome project={current.project} />
-      <MobileHome initialCase={current.id} />
+      <MobileHome sharedCase={searchParams.has("case") ? current.id : null} fallback={current.id} />
     </>
   );
 };
