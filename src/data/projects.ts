@@ -173,7 +173,7 @@ export const projects: Project[] = [
     title: "Book & Bite",
     description: "Restaurant discovery and table booking in one flow, down to choosing a table on the hall map.",
     type: "Mobile App · Concept",
-    tags: ["Food & Dining", "Booking", "Competitor Analysis"],
+    tags: ["Food & Dining", "Booking", "Discovery"],
     problem: "Finding a place and booking a table usually means switching between rating sites, maps and phone calls. Book&Bite brings discovery and reservations into one mobile flow.",
     scope: "Competitor analysis, IA, UX, UI, design system, prototype",
     timeline: "8 weeks",
