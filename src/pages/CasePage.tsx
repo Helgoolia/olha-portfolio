@@ -164,7 +164,15 @@ const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
     <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
-      <img src={src} alt={alt} loading="lazy" className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover" />
+      <img
+        src={src}
+        // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
+        srcSet={`${src.replace(/\.webp$/, "-300.webp")} 300w, ${src.replace(/\.webp$/, "-480.webp")} 480w, ${src.replace(/\.webp$/, "-720.webp")} 720w`}
+        sizes="(min-width: 1024px) 243px, 198px"
+        alt={alt}
+        loading="lazy"
+        className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover"
+      />
       <span aria-hidden className="absolute left-1/2 top-[4cqw] h-[9cqw] w-[31cqw] -translate-x-1/2 rounded-full bg-bezel" />
     </div>
   </div>
