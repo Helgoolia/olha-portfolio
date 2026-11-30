@@ -123,7 +123,7 @@ function CaseAccordion({
 
       {open && (
         <div id={panelId} className="flex flex-col gap-3">
-          <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="block h-[214px] overflow-hidden rounded-md">
+          <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="block aspect-[5/3] overflow-hidden rounded-md">
             <img src={project.cover} alt="" className={coverImg} />
           </Link>
           <TagList tags={project.tags} className="pb-1" />
