@@ -105,10 +105,10 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   alt=""
                   className="h-full w-full object-cover"
                 />
-                {/* Visual hint only (Figma: Button icon, Ghost S); the whole card is the button. Desktop hover/focus only. */}
+                {/* Hint styled as Button icon Ghost S, with its own hover; a click on it is a click on the card. Desktop only. */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-secondary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
+                  className="absolute right-3 top-3 hidden h-8 w-8 items-center justify-center rounded-sm text-content-secondary opacity-0 transition-[opacity,background-color] duration-150 hover:bg-surface-hover active:bg-surface-pressed group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </span>
@@ -187,12 +187,16 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
         <X className="h-4 w-4" aria-hidden />
       </button>
 
-      <img
+      {/* Below lg: a version cropped to the character, so it fills a narrow screen */}
+      <picture>
+        <source media="(max-width: 1023px)" srcSet={src(m.n).replace(/\.webp$/, "-crop.webp")} />
+        <img
         src={src(m.n)}
         alt={alt(index)}
         className="max-h-[min(720px,calc(100vh-160px))] max-w-[calc(100vw-32px)] object-contain lg:max-h-[min(720px,80vh)] lg:max-w-[min(960px,calc(100vw-176px))]"
         onClick={(e) => e.stopPropagation()}
-      />
+        />
+      </picture>
 
       {/* Desktop: arrows at the sides, counter bottom centre */}
       <div className="absolute left-6 top-1/2 hidden -translate-y-1/2 lg:block">{prevBtn}</div>
