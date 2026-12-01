@@ -7,8 +7,8 @@ import { StatusCard } from "@/components/site/primitives";
 /*
  * About (Figma: More — About desktop / sidebar collapsed / mobile 390).
  * Desktop (lg): two columns, main content + a 320 px column (photo, status card, skills).
- * Below lg one column in this order: header, photo + status card, Experience, How I work, Skills.
- * The two columns become `contents` on mobile, so `order` can interleave their blocks.
+ * Below sm one column: header, photo + status card, Experience, How I work, Skills.
+ * sm–lg: photo 320 next to status card + skills, then Experience and How I work.
  */
 
 const sectionTitle = "font-heading text-title text-content-primary";
@@ -88,16 +88,17 @@ function HowIWork({ className }: { className?: string }) {
   );
 }
 
+/** Photo + status card. Below sm they stack (gap 12); from sm to lg they become cells of the aside grid. */
 function Profile({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-3 lg:gap-4", className)}>
+    <div className={cn("flex flex-col gap-3 sm:contents lg:flex lg:gap-4", className)}>
       <img
         src="/avatar-4x5-800.webp"
         width={800}
         height={1000}
         alt="Olha Zadnieprian"
         decoding="async"
-        className="aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover"
+        className="aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover sm:row-span-2"
       />
       <StatusCard />
     </div>
@@ -130,15 +131,20 @@ export default function AboutPage() {
   return (
     <article className="flex flex-col gap-12 px-4 pb-12 pt-5 lg:gap-10 lg:px-8 lg:pb-16 lg:pt-8">
       <Header />
+      {/*
+        Below sm: one column (photo + status, Experience, How I work, Skills); the aside is `contents` and blocks use `order`.
+        sm–lg: the aside is a row above Experience: photo 320 on the left, status card + skills stacked on the right.
+        lg: two columns, the aside is the 320 px right column.
+      */}
       <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-10">
         <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-10">
           <Experience className="order-2" />
           <HowIWork className="order-3" />
         </div>
-        <div className="contents lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:gap-4">
+        <aside className="contents sm:order-1 sm:grid sm:grid-cols-[320px_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-4 lg:flex lg:w-80 lg:shrink-0 lg:flex-col">
           <Profile className="order-1" />
           <Skills className="order-4" />
-        </div>
+        </aside>
       </div>
     </article>
   );
