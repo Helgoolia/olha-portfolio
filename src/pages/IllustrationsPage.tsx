@@ -1,0 +1,216 @@
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { secondaryButton } from "@/components/site/primitives";
+
+/*
+ * Illustrations (Figma: More — Illustrations desktop / sidebar collapsed / mobile 390).
+ * Bento grid: a cell's shape follows the character. Wide characters get 2×2, slim ones 1×2 (the image crops
+ * at the sides, so the figure doubles), the rest 1×1. Desktop (lg) = 3 columns, below lg = 2 columns.
+ * Row height keeps 1×1 cells at 4:3: (container width − gaps) / columns × 3/4.
+ */
+
+const BEHANCE_URL = "https://www.behance.net/gallery/156867477/Ineffable-Monsters-Vector-Characters";
+const overline = "font-body text-overline uppercase";
+
+/** grid-area as "row / column / span rows / span cols", 1-based like CSS. */
+type Area = [row: number, col: number, rows: number, cols: number];
+type Monster = { n: number; desktop: Area; mobile: Area };
+
+// Order = reading order on desktop (also the lightbox order).
+const MONSTERS: Monster[] = [
+  { n: 1, desktop: [1, 1, 2, 2], mobile: [1, 1, 2, 2] },
+  { n: 2, desktop: [1, 3, 2, 1], mobile: [3, 1, 2, 1] },
+  { n: 3, desktop: [3, 1, 1, 1], mobile: [3, 2, 1, 1] },
+  { n: 11, desktop: [3, 2, 2, 1], mobile: [5, 2, 2, 1] },
+  { n: 4, desktop: [3, 3, 1, 1], mobile: [4, 2, 1, 1] },
+  { n: 5, desktop: [4, 1, 1, 1], mobile: [5, 1, 1, 1] },
+  { n: 8, desktop: [4, 3, 1, 1], mobile: [6, 1, 1, 1] },
+  { n: 6, desktop: [5, 1, 2, 1], mobile: [9, 1, 2, 1] },
+  { n: 7, desktop: [5, 2, 2, 2], mobile: [7, 1, 2, 2] },
+  { n: 9, desktop: [7, 1, 1, 1], mobile: [9, 2, 2, 1] },
+  { n: 10, desktop: [7, 2, 1, 1], mobile: [11, 1, 1, 1] },
+  { n: 12, desktop: [7, 3, 1, 1], mobile: [11, 2, 1, 1] },
+];
+
+const area = ([r, c, rs, cs]: Area) => `${r} / ${c} / span ${rs} / span ${cs}`;
+const src = (n: number) => `/monsters/monster-${n}.webp`;
+const alt = (i: number) => `Ineffable Monsters character ${i + 1} of ${MONSTERS.length}`;
+
+/* ---------- Header ---------- */
+
+function Header() {
+  return (
+    <header className="flex flex-col gap-4">
+      <Link
+        to="/"
+        className="-ml-0.5 flex h-10 w-fit items-center gap-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        Home
+      </Link>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <p className={cn(overline, "text-content-tertiary lg:hidden")}>Vector illustration</p>
+            <h1 className="font-heading text-page text-content-primary">Illustrations</h1>
+          </div>
+          <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
+            Characters from Ineffable Monsters, my growing series of vector art.
+            <br className="hidden lg:inline" /> Drawing came before product design, and it's still my hobby.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 lg:shrink-0 lg:items-end lg:pt-3">
+          <p className={cn(overline, "hidden text-right text-content-tertiary lg:block")}>Vector illustration</p>
+          <a href={BEHANCE_URL} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
+            View on Behance
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ---------- Bento ---------- */
+
+function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) => void }) {
+  return (
+    // The wrapper is the size container, so cqw below is the grid's own width.
+    <div className="[container-type:inline-size]">
+      <ul className="grid grid-cols-2 gap-2 [grid-auto-rows:calc((100cqw-8px)*0.375)] lg:grid-cols-3 lg:gap-4 lg:[grid-auto-rows:calc((100cqw-32px)/4)]">
+        {MONSTERS.map((m, i) => {
+          const big = m.desktop[3] === 2;
+          return (
+            <li
+              key={m.n}
+              className="[grid-area:var(--m)] lg:[grid-area:var(--d)]"
+              style={{ "--m": area(m.mobile), "--d": area(m.desktop) } as CSSProperties}
+            >
+              <button
+                type="button"
+                onClick={(e) => onOpen(i, e.currentTarget)}
+                aria-label={`Open ${alt(i).toLowerCase()}`}
+                className="group relative h-full w-full overflow-hidden rounded-lg border border-line-subtle transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <img
+                  src={src(m.n).replace(/\.webp$/, "-800.webp")}
+                  srcSet={`${src(m.n).replace(/\.webp$/, "-800.webp")} 800w, ${src(m.n)} 1600w`}
+                  sizes={big ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 30vw, 50vw"}
+                  width={800}
+                  height={600}
+                  loading={i < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                  alt=""
+                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
+                {/* Visual hint only (Figma: Button icon, Secondary S); the whole card is the button. Desktop hover only. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center rounded-sm border border-line-subtle bg-surface-raised text-content-primary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- Lightbox ---------- */
+
+const lightboxButton =
+  "flex h-11 w-11 items-center justify-center rounded-md border border-line-subtle bg-surface-raised text-content-primary transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: 1 | -1) => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onStep(1);
+      if (e.key === "ArrowLeft") onStep(-1);
+      if (e.key === "Tab") {
+        // Keep focus inside the dialog.
+        const f = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-lightbox] button"));
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose, onStep]);
+
+  const m = MONSTERS[index];
+  return (
+    <div
+      data-lightbox
+      role="dialog"
+      aria-modal="true"
+      aria-label={alt(index)}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/95 animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className={cn(lightboxButton, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
+        <X className="h-5 w-5" aria-hidden />
+      </button>
+      <img
+        src={src(m.n)}
+        alt={alt(index)}
+        className="max-h-[80vh] max-w-[calc(100vw-32px)] object-contain lg:max-w-[calc(100vw-208px)]"
+        onClick={(e) => e.stopPropagation()}
+      />
+      {/* Mobile: arrows under the image; desktop: at the sides */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center gap-3 lg:inset-y-0 lg:items-center lg:justify-between lg:px-6 [&>button]:pointer-events-auto">
+        <button type="button" onClick={(e) => { e.stopPropagation(); onStep(-1); }} aria-label="Previous" className={lightboxButton}>
+          <ArrowLeft className="h-5 w-5" aria-hidden />
+        </button>
+        <button type="button" onClick={(e) => { e.stopPropagation(); onStep(1); }} aria-label="Next" className={lightboxButton}>
+          <ArrowRight className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite">{alt(index)}</p>
+    </div>
+  );
+}
+
+/* ---------- Page ---------- */
+
+export default function IllustrationsPage() {
+  const [open, setOpen] = useState<number | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const close = useCallback(() => {
+    setOpen(null);
+    opener.current?.focus();
+  }, []);
+  const step = useCallback((d: 1 | -1) => setOpen((i) => (i === null ? i : (i + d + MONSTERS.length) % MONSTERS.length)), []);
+
+  return (
+    <article className="flex flex-col gap-10 px-4 pb-12 pt-5 lg:px-8 lg:pb-16 lg:pt-8">
+      <Header />
+      <Bento
+        onOpen={(i, el) => {
+          opener.current = el;
+          setOpen(i);
+        }}
+      />
+      {open !== null && <Lightbox index={open} onClose={close} onStep={step} />}
+    </article>
+  );
+}
