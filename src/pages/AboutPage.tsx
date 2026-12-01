@@ -7,8 +7,9 @@ import { StatusCard } from "@/components/site/primitives";
 /*
  * About (Figma: More — About desktop / sidebar collapsed / mobile 390).
  * Desktop (lg): two columns, main content + a 320 px column (photo, status card, skills).
- * Below sm one column: header, photo + status card, Experience, How I work, Skills.
- * sm–lg: photo 320 next to status card + skills, then Experience and How I work.
+ * Below sm one column: header, photo + status card, Experience, Off screen, Skills.
+ * sm–lg: photo 320 next to status card + skills, then Experience and Off screen.
+ * lg: header in the left column, right column level with the title.
  */
 
 const sectionTitle = "font-heading text-title text-content-primary";
@@ -33,9 +34,9 @@ const EXPERIENCE: Role[] = [
 
 const SKILLS = ["Product design", "User flows", "Design systems", "AI-assisted design", "Prototyping", "Mobile & SaaS UI", "Figma"];
 
-function Header() {
+function Header({ className }: { className?: string }) {
   return (
-    <header className="flex flex-col gap-4">
+    <header className={cn("flex flex-col gap-4", className)}>
       <Link
         to="/"
         className="-ml-0.5 flex h-10 w-fit items-center gap-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
@@ -74,21 +75,21 @@ function Experience({ className }: { className?: string }) {
   );
 }
 
-function HowIWork({ className }: { className?: string }) {
+function OffScreen({ className }: { className?: string }) {
   return (
-    <section aria-labelledby="about-how" className={cn("flex flex-col gap-4", className)}>
-      <h2 id="about-how" className={sectionTitle}>
-        How I work
+    <section aria-labelledby="about-off-screen" className={cn("flex flex-col gap-4", className)}>
+      <h2 id="about-off-screen" className={sectionTitle}>
+        Off screen
       </h2>
-      <div className="flex flex-col gap-3 text-pretty text-sm text-content-secondary">
-        <p>I work closely with PMs and engineers. Clean Figma files and handoffs with tokens, components, states and edge cases.</p>
-        <p>I prototype and build with AI: this site is designed in Figma and built with Claude as my coding agent.</p>
-      </div>
+      <p className="text-pretty text-sm text-content-secondary">
+        Driven by logic, usability and cats. Mine reviews every layout from the keyboard, and blocks the monitor when he
+        thinks it's time for a break.
+      </p>
     </section>
   );
 }
 
-/** Photo + status card. Below sm they stack (gap 12); from sm to lg they become cells of the aside grid and the photo fills the height of status + skills. */
+/** Photo + status card. Below sm they stack (gap 16); from sm to lg they become cells of the aside grid and the photo fills the height of status + skills. */
 function Profile({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-4 sm:contents lg:flex", className)}>
@@ -129,19 +130,19 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <article className="flex flex-col gap-12 px-4 pb-12 pt-5 lg:gap-10 lg:px-8 lg:pb-16 lg:pt-8">
-      <Header />
+    <article className="px-4 pb-12 pt-5 lg:px-8 lg:pb-16 lg:pt-8">
       {/*
-        Below sm: one column (photo + status, Experience, How I work, Skills); the aside is `contents` and blocks use `order`.
-        sm–lg: the aside is a row above Experience: photo 320 on the left, status card + skills stacked on the right.
-        lg: two columns, the aside is the 320 px right column.
+        Below sm one column: header, photo + status card, Experience, Off screen, Skills (columns are `contents`, blocks use `order`).
+        sm–lg: header, then photo 320 next to status card + skills, then Experience and Off screen.
+        lg: the header sits in the left column, so the right column (photo, status, skills) starts level with the title.
       */}
       <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-10">
         <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-10">
+          <Header className="order-none" />
           <Experience className="order-2" />
-          <HowIWork className="order-3" />
+          <OffScreen className="order-3" />
         </div>
-        <aside className="contents sm:order-1 sm:grid sm:grid-cols-[320px_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-4 lg:flex lg:items-stretch lg:w-80 lg:shrink-0 lg:flex-col">
+        <aside className="contents sm:order-1 sm:grid sm:grid-cols-[320px_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-4 lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:items-stretch">
           <Profile className="order-1" />
           <Skills className="order-4" />
         </aside>
