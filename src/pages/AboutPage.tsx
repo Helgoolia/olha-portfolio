@@ -108,8 +108,8 @@ function Profile({ className }: { className?: string }) {
     <div className={cn("flex flex-col gap-3 lg:gap-4", className)}>
       <img
         src="/avatar-4x5-800.webp"
-        width={640}
-        height={800}
+        width={800}
+        height={1000}
         alt="Olha Zadnieprian"
         decoding="async"
         className="aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover"
