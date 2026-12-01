@@ -105,10 +105,10 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   alt=""
                   className="h-full w-full object-cover"
                 />
-                {/* Hint styled as Button icon Ghost S, with its own hover; a click on it is a click on the card. Desktop only. */}
+                {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover/focus, desktop only. */}
                 <span
                   aria-hidden
-                  className="absolute right-3 top-3 hidden h-8 w-8 items-center justify-center rounded-sm text-content-secondary opacity-0 transition-[opacity,background-color] duration-150 hover:bg-surface-hover active:bg-surface-pressed group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
+                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-secondary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </span>
@@ -128,22 +128,26 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
  * Backdrop bg/overlay (95%) + blur 32. Close = Button icon Ghost (top right), Previous/Next = Button icon Secondary
  * at the sides, 24 from the edges, counter bottom centre. Mobile: arrows and counter in one row at the bottom.
  */
-function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: 1 | -1) => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
+/** byKeyboard: closed with Esc or Enter/Space on Close, so the card gets a visible focus ring back. */
+type CloseFn = (byKeyboard: boolean) => void;
+
+function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn; onStep: (d: 1 | -1) => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    closeRef.current?.focus();
+    // Focus the dialog itself: keys work at once, no ring on any button until Tab.
+    dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onClose(true);
       if (e.key === "ArrowRight") onStep(1);
       if (e.key === "ArrowLeft") onStep(-1);
       if (e.key === "Tab" && dialogRef.current) {
         // Keep focus inside the dialog.
         const f = Array.from(dialogRef.current.querySelectorAll<HTMLButtonElement>("button")).filter((el) => el.offsetParent !== null);
         const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || active === dialogRef.current)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (active === last || active === dialogRef.current)) { e.preventDefault(); first.focus(); }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -180,10 +184,11 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
       role="dialog"
       aria-modal="true"
       aria-label="Ineffable Monsters"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 motion-reduce:animate-none"
-      onClick={onClose}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 motion-reduce:animate-none"
+      onClick={() => onClose(false)}
     >
-      <button ref={closeRef} type="button" onClick={stop(onClose)} aria-label="Close" className={cn(iconButtonGhost, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); onClose(e.detail === 0); }} aria-label="Close" className={cn(iconButtonGhost, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
         <X className="h-4 w-4" aria-hidden />
       </button>
 
@@ -223,9 +228,10 @@ export default function IllustrationsPage() {
     window.scrollTo(0, 0);
   }, []);
 
-  const close = useCallback(() => {
+  // Focus goes back to the card that opened the lightbox; the ring shows only if the lightbox was closed from the keyboard.
+  const close = useCallback((byKeyboard: boolean) => {
     setOpen(null);
-    opener.current?.focus();
+    opener.current?.focus({ focusVisible: byKeyboard } as FocusOptions);
   }, []);
   const step = useCallback((d: 1 | -1) => setOpen((i) => (i === null ? i : (i + d + MONSTERS.length) % MONSTERS.length)), []);
 
