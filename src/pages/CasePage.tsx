@@ -335,7 +335,7 @@ function CaseNav({ id }: { id: string }) {
   const next = i >= 0 && i < SIDEBAR_CASES.length - 1 ? SIDEBAR_CASES[i + 1] : null;
   if (!prev && !next) return null;
   return (
-    <nav aria-label="Other cases" className="flex flex-col gap-4 lg:flex-row">
+    <nav aria-label="Other cases" className="flex flex-col gap-2 lg:flex-row lg:gap-4">
       {prev && <CaseNavCard id={prev.id} direction="prev" />}
       {next && <CaseNavCard id={next.id} direction="next" />}
     </nav>

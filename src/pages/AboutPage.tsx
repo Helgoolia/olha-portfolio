@@ -91,7 +91,7 @@ function HowIWork({ className }: { className?: string }) {
 /** Photo + status card. Below sm they stack (gap 12); from sm to lg they become cells of the aside grid and the photo fills the height of status + skills. */
 function Profile({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-3 sm:contents lg:flex lg:gap-4", className)}>
+    <div className={cn("flex flex-col gap-4 sm:contents lg:flex", className)}>
       <img
         src="/avatar-4x5-800.webp"
         width={800}
