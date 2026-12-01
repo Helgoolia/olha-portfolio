@@ -6,7 +6,7 @@ import { BrowserRouter, Navigate, Routes, Route, useParams } from "react-router-
 import Index from "./pages/Index";
 import CasePage from "./pages/CasePage";
 import NotFound from "./pages/NotFound";
-import { AboutPage } from "./pages/MorePages";
+import AboutPage from "./pages/AboutPage";
 import IllustrationsPage from "./pages/IllustrationsPage";
 import AiWorkflowPage from "./pages/AiWorkflowPage";
 import { AppShell } from "./components/shell/AppShell";
