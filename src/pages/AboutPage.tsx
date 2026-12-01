@@ -88,7 +88,7 @@ function HowIWork({ className }: { className?: string }) {
   );
 }
 
-/** Photo + status card. Below sm they stack (gap 12); from sm to lg they become cells of the aside grid. */
+/** Photo + status card. Below sm they stack (gap 12); from sm to lg they become cells of the aside grid and the photo fills the height of status + skills. */
 function Profile({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-3 sm:contents lg:flex lg:gap-4", className)}>
@@ -98,7 +98,7 @@ function Profile({ className }: { className?: string }) {
         height={1000}
         alt="Olha Zadnieprian"
         decoding="async"
-        className="aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover sm:row-span-2"
+        className="aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover sm:row-span-2 sm:h-full sm:min-h-0 sm:aspect-auto sm:self-stretch lg:aspect-[4/5] lg:h-auto lg:self-auto"
       />
       <StatusCard />
     </div>
@@ -141,7 +141,7 @@ export default function AboutPage() {
           <Experience className="order-2" />
           <HowIWork className="order-3" />
         </div>
-        <aside className="contents sm:order-1 sm:grid sm:grid-cols-[320px_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-4 lg:flex lg:w-80 lg:shrink-0 lg:flex-col">
+        <aside className="contents sm:order-1 sm:grid sm:grid-cols-[320px_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-4 lg:flex lg:items-stretch lg:w-80 lg:shrink-0 lg:flex-col">
           <Profile className="order-1" />
           <Skills className="order-4" />
         </aside>
