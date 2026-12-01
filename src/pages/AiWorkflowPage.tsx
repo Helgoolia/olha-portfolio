@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 /* Figma: More — How I work with AI (desktop / mobile 390). */
 
@@ -59,9 +60,17 @@ export default function AiWorkflowPage() {
 
       <div className="flex flex-col gap-4">
         {/* Process: one panel, steps side by side on desktop, stacked on mobile */}
-        <ol className="flex flex-col divide-y divide-line-subtle rounded-lg border border-line bg-surface lg:flex-row lg:divide-x lg:divide-y-0">
-          {STEPS.map((s) => (
-            <li key={s.n} className="flex flex-1 flex-col gap-2 p-4 lg:p-5">
+        {/* Dividers are inset like the Status card divider: 20 from top and bottom on desktop, 16 from the sides on mobile */}
+        <ol className="flex flex-col rounded-lg border border-line bg-surface lg:flex-row">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.n}
+              className={cn(
+                "relative flex flex-1 flex-col gap-2 p-4 lg:p-5",
+                i > 0 &&
+                  "before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-line-subtle lg:before:inset-x-auto lg:before:inset-y-5 lg:before:left-0 lg:before:h-auto lg:before:w-px",
+              )}
+            >
               <span className="text-base font-medium text-brand-text">{s.n}</span>
               <h2 className="font-body text-sm font-medium text-content-primary">{s.title}</h2>
               <p className="text-pretty text-sm text-content-secondary">{s.text}</p>
