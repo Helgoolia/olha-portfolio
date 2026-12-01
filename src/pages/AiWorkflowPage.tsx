@@ -60,18 +60,19 @@ export default function AiWorkflowPage() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-10">
+      {/* Size container: columns switch on the content width (it changes with the sidebar), not the window */}
+      <div className="flex flex-col gap-10 [container-type:inline-size]">
         {/* Two labelled groups, 40 apart, so the 3 steps and 3 cards don't read as pairs */}
         <section aria-labelledby="ai-process" className="flex flex-col gap-3">
           <h2 id="ai-process" className={groupLabel}>
             Process
           </h2>
           {/*
-            Steps (stepper) + screenshot of a real PR, two equal columns on desktop, stacked below lg.
+            Steps (stepper) + screenshot of a real PR: two equal columns from 720 px of content, stacked below.
             Row height comes from the steps; the screenshot window fits the image to its width, pins it to the top
             and crops only the bottom, so the PR title never gets cut at any width.
           */}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 [@container(min-width:720px)]:grid-cols-2">
             <ol className="flex flex-col rounded-lg border border-line bg-surface p-4 lg:p-5">
               {STEPS.map((s, i) => {
                 const last = i === STEPS.length - 1;
@@ -91,11 +92,11 @@ export default function AiWorkflowPage() {
               })}
             </ol>
             <figure className="flex rounded-lg border border-line bg-surface p-4 lg:p-5">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-canvas lg:aspect-auto">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-canvas [@container(min-width:720px)]:aspect-auto">
                 <img
                   src="/ai/pr-commits-1000.webp"
                   srcSet="/ai/pr-commits-1000.webp 1000w, /ai/pr-commits-1952.webp 1952w"
-                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  sizes="(min-width: 768px) 50vw, 100vw"
                   width={1952}
                   height={1224}
                   loading="lazy"
@@ -114,8 +115,8 @@ export default function AiWorkflowPage() {
           <h2 id="ai-tools" className={groupLabel}>
             Where I use AI
           </h2>
-          {/* Tools: border-only cards */}
-          <ul className="flex flex-col gap-4 lg:flex-row">
+          {/* Tools: border-only cards, three columns from 900 px of content (below that they get too narrow) */}
+          <ul className="flex flex-col gap-4 [@container(min-width:900px)]:flex-row">
             {CARDS.map((c) => (
               <li
                 key={c.title}
