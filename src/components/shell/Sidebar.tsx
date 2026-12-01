@@ -1,3 +1,4 @@
+import { useRef, useState, type ReactElement } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowLeftToLine, ArrowRightFromLine } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,29 @@ const Tip = ({ title, hint }: { title: string; hint?: string }) => (
   </TooltipContent>
   </TooltipPortal>
 );
+
+/**
+ * Tooltip for a rail item. Opens only while the item is hovered or has keyboard focus (:focus-visible).
+ * Radix also opens on any focus, so a link that kept focus after a click popped its tooltip back up
+ * when the window regained focus (switching tabs or apps), with the mouse elsewhere.
+ */
+function RailTip({ title, hint, children }: { title: string; hint?: string; children: ReactElement }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null); // typed as Trigger expects; with asChild it holds the child (button or link)
+  const onOpenChange = (next: boolean) => {
+    const el = trigger.current;
+    if (next && !(el?.matches(":hover") || el?.matches(":focus-visible"))) return;
+    setOpen(next);
+  };
+  return (
+    <Tooltip open={open} onOpenChange={onOpenChange}>
+      <TooltipTrigger asChild ref={trigger}>
+        {children}
+      </TooltipTrigger>
+      <Tip title={title} hint={hint} />
+    </Tooltip>
+  );
+}
 
 const GroupLabel = ({ children }: { children: string }) => (
   <p className="pl-2 text-overline uppercase text-content-tertiary">{children}</p>
@@ -156,8 +180,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
         {SIDEBAR_CASES.map((c) => {
           const active = activeCase === c.id;
           return (
-            <Tooltip key={c.id}>
-              <TooltipTrigger asChild>
+            <RailTip key={c.id} title={titleOf(c.id)} hint={c.subtitle}>
                 <button
                   type="button"
                   onClick={() => openCase(c.id)}
@@ -173,20 +196,17 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                   {active && <ActiveBar className="-left-3" />}
                   <img src={c.logo} alt="" className="h-5 w-5" />
                 </button>
-              </TooltipTrigger>
-              <Tip title={titleOf(c.id)} hint={c.subtitle} />
-            </Tooltip>
+            </RailTip>
           );
         })}
 
         <span className="h-px w-8 bg-line-subtle" aria-hidden />
 
         {MORE_LINKS.map(({ to, label, icon: Icon }) => {
-          // Active is computed here, not via NavLink's className function: TooltipTrigger (asChild) merges className as a string and drops the function.
+          // Active is computed here, not via NavLink's className function: TooltipTrigger (asChild, inside RailTip) merges className as a string and drops the function.
           const active = pathname === to;
           return (
-            <Tooltip key={to}>
-              <TooltipTrigger asChild>
+            <RailTip key={to} title={label}>
                 <NavLink
                   to={to}
                   aria-label={label}
@@ -198,9 +218,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                   {active && <ActiveBar className="-left-4" />}
                   <Icon className="h-4 w-4" aria-hidden />
                 </NavLink>
-              </TooltipTrigger>
-              <Tip title={label} />
-            </Tooltip>
+            </RailTip>
           );
         })}
       </nav>
