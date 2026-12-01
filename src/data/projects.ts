@@ -75,7 +75,7 @@ export const projects: Project[] = [
     id: "nava",
     title: "Nava",
     description:
-      "A walking game: daily walks with audio practices earn energy for you and your city.",
+      "A walking game: daily audio walks earn energy for you and your city.",
     type: "Mobile app · Commercial",
     role: "Product designer (freelance)",
     tags: ["Health & Fitness", "Gamification", "Community"],
@@ -150,7 +150,7 @@ export const projects: Project[] = [
   {
     id: "MyDaily",
     title: "My Daily",
-    description: "A day planner with a built-in timer: pick today's tasks, track time on them, and see where the day went.",
+    description: "A day planner where you start the timer first and sort tasks later.",
     type: "Mobile app · Concept",
     role: "Product designer (personal project)",
     tags: ["Productivity", "Time Tracking", "AI"],
@@ -195,7 +195,7 @@ export const projects: Project[] = [
   {
     id: "book-and-bite",
     title: "Book&Bite",
-    description: "Restaurant discovery and table booking in one flow, down to choosing a table on the hall map.",
+    description: "Restaurant search and booking, down to a table on the hall map.",
     type: "Mobile app · Concept",
     role: "Product designer (personal project)",
     tags: ["Food & Dining", "Booking", "Discovery"],
