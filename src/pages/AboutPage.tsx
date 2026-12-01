@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,36 +14,21 @@ import { StatusCard } from "@/components/site/primitives";
 const sectionTitle = "font-heading text-title text-content-primary";
 const overline = "font-body text-overline uppercase";
 
-type Role = { year: string; title: string; text: ReactNode };
+type Role = { year: string; title: string; text: string };
 
 const EXPERIENCE: Role[] = [
   { year: "2026", title: "Product Designer · freelance", text: "Nava, a walking app. Flows, UI and a system built on shadcn/ui." },
   {
     year: "2025",
     title: "UX/UI Designer · MW MEDIA Global, Germany",
-    text: "Two AI SaaS products and their design system, from scratch in eight months. Under NDA, I can walk you through it in an interview.",
+    text: "Two AI SaaS products and their design system, from scratch in 8 months (NDA).",
   },
   {
     year: "2021",
     title: "Moved into product design",
     text: "Courses and self-study, then landing pages, e-commerce and app concepts like My Daily and Book&Bite.",
   },
-  {
-    year: "Before",
-    title: "Vector illustrator · freelance",
-    text: (
-      <>
-        Character illustration. Now a hobby, see{" "}
-        <Link
-          to="/illustrations"
-          className="rounded-[4px] text-content-primary underline decoration-line underline-offset-4 transition-colors hover:decoration-content-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Illustrations
-        </Link>
-        .
-      </>
-    ),
-  },
+  { year: "Before", title: "Vector Illustrator · freelance", text: "Character illustration, now a hobby." },
 ];
 
 const SKILLS = ["Product design", "User flows", "Design systems", "AI-assisted design", "Prototyping", "Mobile & SaaS UI", "Figma"];
@@ -97,7 +82,7 @@ function HowIWork({ className }: { className?: string }) {
       </h2>
       <div className="flex flex-col gap-3 text-pretty text-sm text-content-secondary">
         <p>I work closely with PMs and engineers. Clean Figma files and handoffs with tokens, components, states and edge cases.</p>
-        <p>I prototype and build with AI. This site is maintained with Claude as my coding agent.</p>
+        <p>I prototype and build with AI: this site is designed in Figma and built with Claude as my coding agent.</p>
       </div>
     </section>
   );
