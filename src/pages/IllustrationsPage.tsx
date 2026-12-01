@@ -103,7 +103,7 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   loading={i < 3 ? "eager" : "lazy"}
                   decoding="async"
                   alt=""
-                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  className="h-full w-full object-cover"
                 />
                 {/* Visual hint only (Figma: Button icon, Secondary S); the whole card is the button. Desktop hover only. */}
                 <span
