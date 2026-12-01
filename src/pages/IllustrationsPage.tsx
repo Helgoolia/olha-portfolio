@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { secondaryButton } from "@/components/site/primitives";
+import { iconButtonGhost, iconButtonSecondary, secondaryButton } from "@/components/site/primitives";
 
 /*
  * Illustrations (Figma: More — Illustrations desktop / sidebar collapsed / mobile 390).
@@ -105,10 +105,10 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   alt=""
                   className="h-full w-full object-cover"
                 />
-                {/* Visual hint only (Figma: Button icon, Secondary S); the whole card is the button. Desktop hover only. */}
+                {/* Visual hint only (Figma: Button icon, Ghost S); the whole card is the button. Desktop hover/focus only. */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center rounded-sm border border-line-subtle bg-surface-raised text-content-primary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
+                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-secondary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </span>
@@ -123,11 +123,14 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
 
 /* ---------- Lightbox ---------- */
 
-const lightboxButton =
-  "flex h-11 w-11 items-center justify-center rounded-md border border-line-subtle bg-surface-raised text-content-primary transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
+/*
+ * Figma: More — Illustrations / Lightbox (desktop).
+ * Backdrop bg/overlay (95%) + blur 32. Close = Button icon Ghost (top right), Previous/Next = Button icon Secondary
+ * at the sides, 24 from the edges, counter bottom centre. Mobile: arrows and counter in one row at the bottom.
+ */
 function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: 1 | -1) => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -135,9 +138,9 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") onStep(1);
       if (e.key === "ArrowLeft") onStep(-1);
-      if (e.key === "Tab") {
+      if (e.key === "Tab" && dialogRef.current) {
         // Keep focus inside the dialog.
-        const f = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-lightbox] button"));
+        const f = Array.from(dialogRef.current.querySelectorAll<HTMLButtonElement>("button")).filter((el) => el.offsetParent !== null);
         const first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -153,34 +156,55 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
   }, [onClose, onStep]);
 
   const m = MONSTERS[index];
+  const stop = (fn: () => void) => (e: MouseEvent) => { e.stopPropagation(); fn(); };
+  const counter = (
+    <p className="text-xs text-content-tertiary" aria-live="polite">
+      <span className="sr-only">Character </span>
+      {index + 1} / {MONSTERS.length}
+    </p>
+  );
+  const prevBtn = (
+    <button type="button" onClick={stop(() => onStep(-1))} aria-label="Previous" className={iconButtonSecondary}>
+      <ArrowLeft className="h-4 w-4" aria-hidden />
+    </button>
+  );
+  const nextBtn = (
+    <button type="button" onClick={stop(() => onStep(1))} aria-label="Next" className={iconButtonSecondary}>
+      <ArrowRight className="h-4 w-4" aria-hidden />
+    </button>
+  );
+
   return (
     <div
-      data-lightbox
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={alt(index)}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/95 animate-in fade-in duration-150"
+      aria-label="Ineffable Monsters"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 motion-reduce:animate-none"
       onClick={onClose}
     >
-      <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className={cn(lightboxButton, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
-        <X className="h-5 w-5" aria-hidden />
+      <button ref={closeRef} type="button" onClick={stop(onClose)} aria-label="Close" className={cn(iconButtonGhost, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
+        <X className="h-4 w-4" aria-hidden />
       </button>
+
       <img
         src={src(m.n)}
         alt={alt(index)}
-        className="max-h-[80vh] max-w-[calc(100vw-32px)] object-contain lg:max-w-[calc(100vw-208px)]"
+        className="max-h-[min(720px,calc(100vh-160px))] max-w-[calc(100vw-32px)] object-contain lg:max-h-[min(720px,80vh)] lg:max-w-[min(960px,calc(100vw-176px))]"
         onClick={(e) => e.stopPropagation()}
       />
-      {/* Mobile: arrows under the image; desktop: at the sides */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center gap-3 lg:inset-y-0 lg:items-center lg:justify-between lg:px-6 [&>button]:pointer-events-auto">
-        <button type="button" onClick={(e) => { e.stopPropagation(); onStep(-1); }} aria-label="Previous" className={lightboxButton}>
-          <ArrowLeft className="h-5 w-5" aria-hidden />
-        </button>
-        <button type="button" onClick={(e) => { e.stopPropagation(); onStep(1); }} aria-label="Next" className={lightboxButton}>
-          <ArrowRight className="h-5 w-5" aria-hidden />
-        </button>
+
+      {/* Desktop: arrows at the sides, counter bottom centre */}
+      <div className="absolute left-6 top-1/2 hidden -translate-y-1/2 lg:block">{prevBtn}</div>
+      <div className="absolute right-6 top-1/2 hidden -translate-y-1/2 lg:block">{nextBtn}</div>
+      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 lg:block">{counter}</div>
+
+      {/* Mobile: one row at the bottom */}
+      <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-6 lg:hidden">
+        {prevBtn}
+        {counter}
+        {nextBtn}
       </div>
-      <p className="sr-only" aria-live="polite">{alt(index)}</p>
     </div>
   );
 }

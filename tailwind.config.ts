@@ -54,6 +54,8 @@ export default {
         "surface-elevated": "hsl(var(--surface-elevated))",
         // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, bg-surface-hover, text-tertiary, text-accent-text…
         canvas: "hsl(var(--bg-canvas) / <alpha-value>)",
+        // Figma bg/overlay: lightbox / modal backdrop, gray/950 at 95% (used with a background blur)
+        overlay: "hsl(var(--bg-canvas) / 0.95)",
         "sidebar-bg": "hsl(var(--bg-sidebar) / <alpha-value>)",
         "sidebar-hover": "hsl(var(--sidebar-hover) / <alpha-value>)",
         surface: {
