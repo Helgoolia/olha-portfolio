@@ -58,17 +58,14 @@ function CaseHeader({ project }: { project: Project }) {
         Home
       </Link>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <p className={cn(overline, "text-content-tertiary lg:hidden")}>{project.type}</p>
-            <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
-          </div>
+          <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
           <TagList tags={project.tags} />
         </div>
-        <div className="flex flex-col gap-3 lg:shrink-0 lg:items-end lg:justify-end lg:pt-3">
-          <p className={cn(overline, "hidden text-right text-content-tertiary lg:block")}>{project.type}</p>
+        {/* No type overline: commercial / personal already shows in the facts card (Role) */}
+        <div className="flex flex-col lg:shrink-0 lg:items-end lg:justify-end">
           {behance}
         </div>
       </div>
