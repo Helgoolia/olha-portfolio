@@ -169,6 +169,20 @@
   }
 }
 
+/* Page change: one quiet fade, no movement (unslop U20: one page-level fade, not per section) */
+@keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
+.page-enter { animation: page-enter 200ms ease-out both; }
+
+/* Respect the OS setting everywhere: no animations or transitions beyond an instant change */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Sideways scroll rows (flow panel, phones on mobile): swipe or trackpad, no browser scrollbar. */
 @layer utilities {
   .scrollbar-none { scrollbar-width: none; }
