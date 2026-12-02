@@ -83,11 +83,11 @@ export const projects: Project[] = [
     role: "Product designer (freelance)",
     tags: ["Health & Fitness", "Gamification", "Community"],
     problem:
-      "The walking community ran its daily practice across five tools. News came from a Telegram channel, everyone talked in one shared chat, audio came from a bot, walks were proved with a step-tracker screenshot sent to a curator, and admins tallied the rating in a Google Sheet. Progress was hard to see, the rules (7\u00a0km at 5\u00a0km/h, a monthly 9-day quest) were easy to break without noticing, and a city's overall progress lived only in chat posts.",
+      "The walking community ran its daily practice across five separate tools. Progress was hard to see, and the rules (7\u00a0km at 5\u00a0km/h, a monthly 9-day quest) were easy to break without noticing.",
     scope: "Audit of the existing journey, UX flows, UI, design system",
     timeline: "17 weeks",
     solution:
-      "One app built around a daily core loop: start a walk, listen, keep the pace, earn energy, grow. Each old tool found a place inside it: distance and pace are counted automatically, the player runs inside the walk, the quest calendar replaces the channel, ratings for free walks and the quest are calculated on the server, and city chats, a general chat and the feed are one tab away. Personal energy lights up the city on the planet map, so every walk counts twice: for the walker and for their city.",
+      "One app built around a daily core loop: start a walk, listen, keep the pace, earn energy, grow. Everything the five tools did now happens inside it, and distance and pace are counted automatically. Every walk also lights up the walker's city on the planet map, so it counts twice: for the walker and for the city.",
     decisions: [
       "Free walks and quests share one loop and the same rules, so users learn them once",
       "The quest and each of its days have separate states, shown on Home and in the quest calendar",
