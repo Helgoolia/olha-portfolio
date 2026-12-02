@@ -12,7 +12,6 @@ import { iconButtonGhost, iconButtonSecondary, secondaryButton } from "@/compone
  */
 
 const BEHANCE_URL = "https://www.behance.net/gallery/156867477/Ineffable-Monsters-Vector-Characters";
-const overline = "font-body text-overline uppercase";
 
 /** grid-area as "row / column / span rows / span cols", 1-based like CSS. */
 type Area = [row: number, col: number, rows: number, cols: number];
@@ -50,19 +49,15 @@ function Header() {
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Home
       </Link>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <p className={cn(overline, "text-content-tertiary lg:hidden")}>Vector illustration</p>
-            <h1 className="font-heading text-page text-content-primary">Illustrations</h1>
-          </div>
+          <h1 className="font-heading text-page text-content-primary">Illustrations</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
             Characters from Ineffable Monsters, my growing series of vector art.
             <br className="hidden lg:inline" /> Drawing came before product design, and it's still my hobby.
           </p>
         </div>
-        <div className="flex flex-col gap-3 lg:shrink-0 lg:items-end lg:pt-3">
-          <p className={cn(overline, "hidden text-right text-content-tertiary lg:block")}>Vector illustration</p>
+        <div className="flex flex-col lg:shrink-0 lg:items-end">
           <a href={BEHANCE_URL} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
             View on Behance
             <ArrowUpRight className="h-4 w-4" aria-hidden />

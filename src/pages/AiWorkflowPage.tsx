@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ToolLogos } from "@/components/site/ToolLogos";
 
 /* Figma: More — How I work with AI (desktop / mobile 390). */
 
@@ -51,18 +52,38 @@ export default function AiWorkflowPage() {
 
   return (
     <article className="flex flex-col gap-10 px-4 pb-12 pt-5 lg:px-8 lg:pb-16 lg:pt-8">
+      {/* Same pattern as the Illustrations header: title + lead on the left, overline + element on the right, bottom-aligned */}
       <header className="flex flex-col gap-4">
         <BackHome />
-        <h1 className="font-heading text-page text-content-primary">How I work with AI</h1>
-        <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
-          AI is part of every stage of my process.
-          <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
-        </p>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <h1 className="font-heading text-page text-content-primary">How I work with AI</h1>
+            <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
+              AI is part of every stage of my process.
+              <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
+            </p>
+          </div>
+          {/* Desktop: tools fill the right side of the header */}
+          <div className="hidden shrink-0 flex-col items-end gap-3 lg:flex">
+            <p className={groupLabel} aria-hidden>
+              Tools
+            </p>
+            <ToolLogos className="flex gap-2" />
+          </div>
+        </div>
       </header>
 
       {/* Size container: columns switch on the content width (it changes with the sidebar), not the window */}
       <div className="flex flex-col gap-10 [container-type:inline-size]">
         {/* Two labelled groups, 40 apart, so the 3 steps and 3 cards don't read as pairs */}
+        {/* Below lg: tools are their own group, like Process and Where I use AI */}
+        <section aria-labelledby="ai-stack" className="flex flex-col gap-3 lg:hidden">
+          <h2 id="ai-stack" className={groupLabel}>
+            Tools
+          </h2>
+          <ToolLogos className="flex gap-2" />
+        </section>
+
         <section aria-labelledby="ai-process" className="flex flex-col gap-3">
           <h2 id="ai-process" className={groupLabel}>
             Process

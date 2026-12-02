@@ -81,8 +81,10 @@ function OffScreen({ className }: { className?: string }) {
       <h2 id="about-off-screen" className={sectionTitle}>
         Off screen
       </h2>
-      <p className="text-pretty text-sm text-content-secondary">
-        Driven by logic, usability and cats. Mine reviews every layout from the keyboard, and blocks the monitor when he
+      {/* Two lines on desktop: the motto, then the cat (same pattern as the page leads) */}
+      <p className="max-w-[720px] text-pretty text-sm text-content-secondary">
+        Driven by logic, usability and cats.
+        <br className="hidden lg:inline" /> Mine reviews every layout from the keyboard, and blocks the monitor when he
         thinks it's time for a break.
       </p>
     </section>

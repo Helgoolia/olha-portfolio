@@ -321,7 +321,7 @@ function CaseNavCard({ id, direction }: { id: string; direction: "prev" | "next"
     >
       <CaseTile logo={c.logo} size={40} />
       <span className={cn("flex min-w-0 flex-1 flex-col", !next && "items-end")}>
-        <span className="text-xs text-content-tertiary">{next ? "Next case" : "Previous case"}</span>
+        <span className="text-xs text-content-tertiary">{next ? "Next" : "Previous"}</span>
         <span className="truncate font-heading text-lead text-content-primary">{title}</span>
       </span>
       {next ? <ArrowRight className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden /> : <ArrowLeft className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden />}
