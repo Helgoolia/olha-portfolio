@@ -110,6 +110,14 @@
 
   html {
     scroll-behavior: smooth;
+    /* Dark native UI (scrollbars, form controls) to match the site */
+    color-scheme: dark;
+  }
+
+  /* Page scrollbar: thin, quiet, on the site's own colours (Firefox + Chromium 121+ read scrollbar-color) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border-default)) transparent;
   }
 }
 

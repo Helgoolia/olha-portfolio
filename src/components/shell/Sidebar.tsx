@@ -90,7 +90,7 @@ type NavProps = { activeCase: string | null; openCase: (id: string) => void };
 
 function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { canCollapse: boolean; onToggle: () => void }) {
   return (
-    <aside className={cn("flex h-full w-72 flex-col gap-4 overflow-y-auto px-2 py-4 scrollbar-none", swapIn)}>
+    <aside className={cn("flex h-full w-72 flex-col gap-4 overflow-y-auto px-2 py-4", swapIn)}>
       <div className="flex items-center gap-3 border-b border-line-subtle pb-4 pl-1">
         <Link to="/" className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Monogram />
@@ -167,7 +167,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
 function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: () => void }) {
   const { pathname } = useLocation();
   return (
-    <aside className={cn("flex h-full w-16 flex-col items-center gap-2 overflow-y-auto py-4 scrollbar-none", swapIn)}>
+    <aside className={cn("flex h-full w-16 flex-col items-center gap-2 overflow-y-auto py-4", swapIn)}>
       <Link to="/" aria-label="Home" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Monogram />
       </Link>
