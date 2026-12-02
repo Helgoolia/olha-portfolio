@@ -7,6 +7,7 @@ import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
 import { CaseTile } from "@/components/shell/parts";
 import { TagList, secondaryButton } from "@/components/site/primitives";
+import { useTitle } from "@/hooks/useTitle";
 
 /*
  * New case page (Figma: Case — Nava desktop / mobile 390).
@@ -328,6 +329,7 @@ function CaseNav({ id }: { id: string }) {
 /* ---------- Page ---------- */
 
 export default function CasePage({ project }: { project: Project }) {
+  useTitle(project.title);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [project.id]);

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ToolLogos } from "@/components/site/ToolLogos";
+import { useTitle } from "@/hooks/useTitle";
 
 /* Figma: More — How I work with AI (desktop / mobile 390). */
 
@@ -26,7 +27,7 @@ const CARDS = [
   {
     title: "Design to working product",
     tools: "Claude Code · GitHub · Vercel",
-    text: "The web version of My Daily is designed and built with Claude: changes come as pull requests, I test each preview in the browser, then merge. The first version is live and in user testing.",
+    text: "The web version of My Daily is designed and built with Claude. Changes come as pull requests; I test each preview in the browser, then merge. The first version is live and in user testing.",
     // ?t=portfolio tags visits from this site in Clarity.
     link: { label: "Open My Daily web", href: "https://my-daily-black.vercel.app/?t=portfolio" },
   },
@@ -46,6 +47,7 @@ export const BackHome = () => (
 const groupLabel = "font-body text-overline uppercase text-content-tertiary";
 
 export default function AiWorkflowPage() {
+  useTitle("How I work with AI");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);

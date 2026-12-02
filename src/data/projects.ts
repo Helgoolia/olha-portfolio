@@ -78,10 +78,10 @@ export const projects: Project[] = [
     id: "nava",
     title: "Nava",
     description:
-      "A walking game: daily audio walks earn energy for you and your city.",
+      "A walking game where daily audio walks earn energy for you and your city.",
     type: "Mobile app · Commercial",
     role: "Product designer (freelance)",
-    tags: ["Health & Fitness", "Gamification", "Community"],
+    tags: ["Health & fitness", "Gamification", "Community"],
     problem:
       "The walking community ran its daily practice across five separate tools. Progress was hard to see, and the rules (7\u00a0km at 5\u00a0km/h, a monthly 9-day quest) were easy to break without noticing.",
     scope: "Audit of the existing journey, UX flows, UI, design system",
@@ -121,14 +121,14 @@ export const projects: Project[] = [
       { caption: "Community: feed, city chat, profile", images: [nv("07-1-phone"), nv("07-2-phone"), nv("07-3-phone")] },
       { caption: "Edge cases", images: [nv("08-1-phone"), nv("08-2-phone"), nv("08-3-phone")] },
       {
-        caption: "Design system: tokens mapped to shadcn/ui",
+        caption: "Design system on shadcn/ui",
         kind: "tokens",
         images: [],
         captionShort: "Design system",
         noteShort:
           "Tokens mapped to shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library.",
         keyTokens: ["Surface/Background", "Surface/Card", "Content/Foreground", "Brand/Primary", "Brand/Secondary"],
-        note: "The brief asked for a system based on shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library; product-specific tokens are added only where the brand and walking states need them.",
+        note: "The brief asked for a system based on shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library. Product-specific tokens are added only where the brand and walking states need them.",
         tokens: [
           { hex: "#090E1A", name: "Surface/Background", role: "background" },
           { hex: "#171C31", name: "Surface/Card", role: "card" },
@@ -156,7 +156,7 @@ export const projects: Project[] = [
     description: "A day planner where you start the timer first and sort tasks later.",
     type: "Mobile app · Concept",
     role: "Product designer (personal project)",
-    tags: ["Productivity", "Time Tracking", "AI"],
+    tags: ["Productivity", "Time tracking", "AI"],
     problem: "Work often starts before it has a name: a quick call, a fix, a detour. If the timer needs a task first, that time goes untracked or lands on the wrong task, and the day's record stops matching what actually happened.",
     scope: "UX, UI, design system, redesign after a design review",
     solution: "Everything waits in To-Do, and today's tasks move to Activity, where the timer starts from the task row. Play in the tab bar starts the clock right away as an unnamed entry, and the time can be assigned to a task later, today or from History. Each task keeps a time log by day that can be shared as a PDF.",
@@ -202,11 +202,11 @@ export const projects: Project[] = [
     description: "Restaurant search and booking, down to a table on the hall map.",
     type: "Mobile app · Concept",
     role: "Product designer (personal project)",
-    tags: ["Food & Dining", "Booking", "Discovery"],
-    problem: "Booking a table often means a long form or a phone call, it's hard to find a place that fits your criteria, and the table itself is a surprise: you rarely see the hall or get to pick a spot.",
+    tags: ["Food & dining", "Booking", "Discovery"],
+    problem: "Booking a table often means a long form or a phone call, it's hard to find a place that fits your criteria, and the table itself is a surprise. You rarely see the hall or get to pick a spot.",
     scope: "Competitor analysis, IA, UX, UI, design system, prototype",
     timeline: "8 weeks",
-    solution: "Search with filters, a restaurant page with everything needed to decide, then booking in a few steps: date, time and guests, a hall and a table on the restaurant layout, where only tables that fit the time and party size can be picked, and a summary. Reservations live in My Places, where they can be tracked or cancelled.",
+    solution: "Search with filters and a restaurant page with everything needed to decide. Booking takes a few steps: date, time and guests, then a hall and a table on the layout, where only tables that fit the time and party size can be picked, then a summary. Reservations live in My Places, where they can be tracked or cancelled.",
     decisions: [
       "Location, date, time and guests are set once on Home and carried through search",
       "Filters for cuisine, price, distance, kids' menu and vegan options, shown as chips on the list",

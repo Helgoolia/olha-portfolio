@@ -7,6 +7,7 @@ import { DEFAULT_CASE, MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
 import { useCaseNavigation } from "@/components/shell/useCaseNavigation";
 import { CaseTile } from "@/components/shell/parts";
 import { OpenCaseLink, StatusCard, TagList } from "@/components/site/primitives";
+import { useTitle } from "@/hooks/useTitle";
 
 /** Old one-page anchors now have their own pages (links to /#ai-workflow went out in cover letters). */
 const OLD_ANCHORS: Record<string, string> = {
@@ -202,6 +203,7 @@ function MobileHome({ sharedCase, fallback }: { sharedCase: string | null; fallb
 }
 
 const Index = () => {
+  useTitle();
   const { activeCase } = useCaseNavigation();
   const [searchParams] = useSearchParams();
 

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StatusCard } from "@/components/site/primitives";
+import { useTitle } from "@/hooks/useTitle";
 
 /*
  * About (Figma: More — About desktop / sidebar collapsed / mobile 390).
@@ -127,6 +128,7 @@ function Skills({ className }: { className?: string }) {
 }
 
 export default function AboutPage() {
+  useTitle("About");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
