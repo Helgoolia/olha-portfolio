@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ToolLogos } from "@/components/site/ToolLogos";
 
 /* Figma: More — How I work with AI (desktop / mobile 390). */
 
@@ -51,13 +52,24 @@ export default function AiWorkflowPage() {
 
   return (
     <article className="flex flex-col gap-10 px-4 pb-12 pt-5 lg:px-8 lg:pb-16 lg:pt-8">
+      {/* Same pattern as the Illustrations header: title + lead on the left, overline + element on the right, bottom-aligned */}
       <header className="flex flex-col gap-4">
         <BackHome />
-        <h1 className="font-heading text-page text-content-primary">How I work with AI</h1>
-        <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
-          AI is part of every stage of my process.
-          <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
-        </p>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <h1 className="font-heading text-page text-content-primary">How I work with AI</h1>
+            <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
+              AI is part of every stage of my process.
+              <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 lg:items-end lg:gap-3">
+            <p className={groupLabel} aria-hidden>
+              Tools
+            </p>
+            <ToolLogos className="flex gap-2" />
+          </div>
+        </div>
       </header>
 
       {/* Size container: columns switch on the content width (it changes with the sidebar), not the window */}
