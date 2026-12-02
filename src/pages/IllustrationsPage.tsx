@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { iconButtonGhost, iconButtonSecondary, secondaryButton } from "@/components/site/primitives";
+import { useTitle } from "@/hooks/useTitle";
 
 /*
  * Illustrations (Figma: More — Illustrations desktop / sidebar collapsed / mobile 390).
@@ -216,6 +217,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
 /* ---------- Page ---------- */
 
 export default function IllustrationsPage() {
+  useTitle("Illustrations");
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
 

@@ -1,7 +1,9 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { useTitle } from "@/hooks/useTitle";
 
 const NotFound = () => {
+  useTitle("Page not found");
   const location = useLocation();
 
   useEffect(() => {

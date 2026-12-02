@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ToolLogos } from "@/components/site/ToolLogos";
+import { useTitle } from "@/hooks/useTitle";
 
 /* Figma: More — How I work with AI (desktop / mobile 390). */
 
@@ -46,6 +47,7 @@ export const BackHome = () => (
 const groupLabel = "font-body text-overline uppercase text-content-tertiary";
 
 export default function AiWorkflowPage() {
+  useTitle("How I work with AI");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
