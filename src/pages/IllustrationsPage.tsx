@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -174,7 +175,26 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
     </button>
   );
 
-  return (
+  // Swipe left/right to step (touch only). A mostly vertical move is ignored.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x, dy = t.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    e.preventDefault(); // no click after a swipe, so it never closes the lightbox
+    onStep(dx < 0 ? 1 : -1);
+  };
+
+  // Rendered into <body>: the page wrapper's fade creates a stacking context,
+  // and inside it the sticky mobile header covered the Close button.
+  return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
@@ -183,6 +203,8 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
       tabIndex={-1}
       className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 motion-reduce:animate-none"
       onClick={() => onClose(false)}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
     >
       <button type="button" onClick={(e) => { e.stopPropagation(); onClose(e.detail === 0); }} aria-label="Close" className={cn(iconButtonGhost, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
         <X className="h-4 w-4" aria-hidden />
@@ -210,7 +232,8 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
         {counter}
         {nextBtn}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
