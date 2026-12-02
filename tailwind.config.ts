@@ -52,6 +52,38 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         "surface-elevated": "hsl(var(--surface-elevated))",
+        // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, bg-surface-hover, text-tertiary, text-accent-text…
+        canvas: "hsl(var(--bg-canvas) / <alpha-value>)",
+        // Figma bg/overlay: lightbox / modal backdrop, gray/950 at 95% (used with a background blur)
+        overlay: "hsl(var(--bg-canvas) / 0.95)",
+        "sidebar-bg": "hsl(var(--bg-sidebar) / <alpha-value>)",
+        "sidebar-hover": "hsl(var(--sidebar-hover) / <alpha-value>)",
+        surface: {
+          DEFAULT: "hsl(var(--surface-default) / <alpha-value>)",
+          raised: "hsl(var(--surface-raised) / <alpha-value>)",
+          hover: "hsl(var(--surface-hover) / <alpha-value>)",
+          pressed: "hsl(var(--surface-pressed) / <alpha-value>)",
+        },
+        line: {
+          DEFAULT: "hsl(var(--border-default) / <alpha-value>)",
+          subtle: "hsl(var(--border-subtle) / 0.5)",
+        },
+        content: {
+          primary: "hsl(var(--text-primary) / <alpha-value>)",
+          secondary: "hsl(var(--text-secondary) / <alpha-value>)",
+          tertiary: "hsl(var(--text-tertiary) / <alpha-value>)",
+        },
+        brand: {
+          DEFAULT: "hsl(var(--accent-default) / <alpha-value>)",
+          hover: "hsl(var(--accent-hover) / <alpha-value>)",
+          pressed: "hsl(var(--accent-pressed) / <alpha-value>)",
+          subtle: "hsl(var(--accent-default) / 0.16)",
+          text: "hsl(var(--accent-text) / <alpha-value>)",
+          "text-hover": "hsl(var(--accent-text-hover) / <alpha-value>)",
+          "text-pressed": "hsl(var(--accent-text-pressed) / <alpha-value>)",
+        },
+        success: "hsl(var(--status-success) / <alpha-value>)",
+        bezel: "hsl(var(--device-bezel) / <alpha-value>)",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -63,10 +95,23 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // Figma radius/*: sm 8 · md 10 · lg 16 (cards lg, buttons and rows md, chips sm)
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "16px",
+        md: "10px",
+        sm: "8px",
+      },
+      // Figma text styles. Spacing needs nothing: Figma space/N = Tailwind N (×4 px), incl. 0.5 and 1.5.
+      fontSize: {
+        "page": ["32px", { lineHeight: "40px", fontWeight: "700" }],          // Heading/Page (Space Grotesk)
+        "title": ["24px", { lineHeight: "32px", fontWeight: "700" }],         // Heading/Title
+        "lead": ["18px", { lineHeight: "24px", fontWeight: "500" }],          // Heading/Lead
+        "name": ["16px", { lineHeight: "20px", fontWeight: "700" }],          // Heading/Name
+        "overline": ["12px", { lineHeight: "16px", fontWeight: "500", letterSpacing: "0.08em" }], // Label/Overline (+ uppercase)
+        "button-s": ["13px", { lineHeight: "16px", fontWeight: "500" }],      // Label/Button S
+        "button-m": ["14px", { lineHeight: "20px", fontWeight: "600" }],      // Label/Button M
+        "logo": ["13px", { lineHeight: "16px", fontWeight: "700" }],          // Label/Logo (Space Grotesk)
+        // Body/Large = text-base (16/24), Body/Default = text-sm (14/20), Body/Small = text-xs (12/16): Tailwind defaults
       },
       keyframes: {
         "accordion-down": {
@@ -77,25 +122,15 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(24px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
         "fade-in": {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
-        },
-        "pulse-glow": {
-          "0%, 100%": { opacity: "0.4", transform: "scale(1)" },
-          "50%": { opacity: "0.6", transform: "scale(1.05)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-up": "fade-up 0.6s ease-out forwards",
         "fade-in": "fade-in 0.6s ease-out forwards",
-        "pulse-glow": "pulse-glow 6s ease-in-out infinite",
       },
     },
   },

@@ -1,0 +1,372 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { GalleryGroup, Project } from "@/data/projects";
+import { projects } from "@/data/projects";
+import { SIDEBAR_CASES } from "@/data/site";
+import { TagList, secondaryButton } from "@/components/site/primitives";
+import { useTitle } from "@/hooks/useTitle";
+
+/*
+ * New case page (Figma: Case — Nava desktop / mobile 390).
+ * Structure: header → cover → Problem/Solution + facts → Key decisions → flow → key screens → design system → More cases.
+ * Desktop = lg and up (sidebar layout); below lg the mobile layout (Back link, horizontal scroll rows).
+ */
+
+type Token = { hex: string; name: string; role: string };
+
+/** Label/Overline is Inter (body font). Explicit, because h2/h3 default to the heading font. */
+const overline = "font-body text-overline uppercase";
+const sectionTitle = "font-heading text-title text-content-primary";
+
+/* ---------- Header ---------- */
+
+function CaseHeader({ project }: { project: Project }) {
+  // "Home" on both sizes; it returns to the homepage preview of this case (mobile: this case open in the accordion).
+  const home = `/?case=${project.id}`;
+  const behance = project.behance && (
+    <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
+      Full case on Behance
+      <ArrowUpRight className="h-4 w-4" aria-hidden />
+    </a>
+  );
+
+  return (
+    <header className="flex flex-col gap-4">
+      {/* Desktop has no breadcrumb (2 Dec): two levels repeated the title; home is the logo in the sidebar */}
+      {/* Mobile: one 40px tap target back to the case list */}
+      <Link
+        to={home}
+        className="-ml-0.5 flex h-10 w-fit items-center gap-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        Home
+      </Link>
+
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
+          <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
+          <TagList tags={project.tags} />
+        </div>
+        {/* No type overline: commercial / personal already shows in the facts card (Role) */}
+        <div className="flex flex-col lg:shrink-0 lg:items-end lg:justify-end">
+          {behance}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ---------- Overview ---------- */
+
+function Facts({ project }: { project: Project }) {
+  const facts = [
+    ["Role", project.role],
+    ["Scope", project.scope],
+    ["Timeline", project.timeline],
+  ].filter((f): f is [string, string] => Boolean(f[1]));
+
+  return (
+    <dl className="flex flex-col gap-4 rounded-lg border border-line p-4 lg:w-80 lg:shrink-0 lg:gap-5 lg:p-5">
+      {facts.map(([label, value]) => (
+        <div key={label} className="flex flex-col gap-1">
+          <dt className="text-xs text-content-tertiary">{label}</dt>
+          <dd className="text-sm text-content-primary">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const Prose = ({ label, children }: { label: string; children: string }) => (
+  <div className="flex flex-col gap-3">
+    <h2 className={cn(overline, "text-brand-text")}>{label}</h2>
+    <p className="text-pretty text-base text-content-secondary">{children}</p>
+  </div>
+);
+
+function Overview({ project }: { project: Project }) {
+  return (
+    <section className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex max-w-[760px] flex-1 flex-col gap-8">
+        <Prose label="Problem">{project.problem}</Prose>
+        <Prose label="Solution">{project.solution}</Prose>
+      </div>
+      <Facts project={project} />
+    </section>
+  );
+}
+
+function KeyDecisions({ decisions }: { decisions: string[] }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>Key decisions</h2>
+      <ul className="border-b border-line-subtle">
+        {decisions.map((d) => (
+          <li key={d} className="text-pretty border-t border-line-subtle py-4 text-base text-content-secondary">
+            {d}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Flow ---------- */
+
+function Flow({ src, title }: { src: string; title: string }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>{title}</h2>
+      {/* Desktop: the diagram fits the panel. Mobile: it keeps its size and the panel scrolls sideways. */}
+      <div className="scrollbar-none overflow-x-auto rounded-lg bg-sidebar-bg p-4 lg:overflow-visible lg:px-6 lg:py-8">
+        <img src={src} alt={`${title} diagram`} className="block h-[322px] w-auto max-w-none rounded-sm lg:h-auto lg:w-full lg:rounded-md" />
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Key screens ---------- */
+
+/** "Before → after: five tools, one app" breaks after the colon on mobile only (as in Figma). */
+const BreakAfterColon = ({ text }: { text: string }) => {
+  const i = text.indexOf(": ");
+  if (i < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i + 1)}
+      <br className="lg:hidden" /> {text.slice(i + 2)}
+    </>
+  );
+};
+
+/** Figma: Gallery / Phone screen. 4px bezel, screen ratio 786:1704, corners and island scale with the width. */
+const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
+  // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
+  <div className="w-full [container-type:inline-size]">
+    <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
+      <img
+        src={src}
+        // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
+        srcSet={`${src.replace(/\.webp$/, "-300.webp")} 300w, ${src.replace(/\.webp$/, "-480.webp")} 480w, ${src.replace(/\.webp$/, "-720.webp")} 720w`}
+        sizes="(min-width: 1024px) 243px, 198px"
+        alt={alt}
+        loading="lazy"
+        className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover"
+      />
+      <span aria-hidden className="absolute left-1/2 top-[4cqw] h-[9cqw] w-[31cqw] -translate-x-1/2 rounded-full bg-bezel" />
+    </div>
+  </div>
+);
+
+function ScreenLabel({ before, after }: { before?: string; after: string }) {
+  return (
+    <p className="flex flex-col gap-1 text-pretty text-sm">
+      {before && (
+        <span className="text-content-tertiary line-through">
+          <span className="sr-only">Before: </span>
+          {before}
+        </span>
+      )}
+      <span className="font-medium text-content-primary">{after}</span>
+    </p>
+  );
+}
+
+function KeyScreens({ group }: { group: GalleryGroup }) {
+  const items = group.images.map((src, i) => ({ src, label: group.labels?.[i] }));
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>
+        <BreakAfterColon text={group.caption ?? ""} />
+      </h2>
+      {/* Desktop: one row, phones share the width (198 with the sidebar open, ~243 collapsed).
+          Mobile: a sideways scroll of 198px phones that bleeds to the screen edge. */}
+      <ul className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 scroll-px-4 lg:mx-0 lg:snap-none lg:gap-6 lg:overflow-visible lg:px-0">
+        {items.map(({ src, label }) => (
+          <li key={src} className="relative flex w-[198px] shrink-0 snap-start flex-col gap-3 lg:w-auto lg:min-w-0 lg:flex-1 lg:items-center lg:gap-4">
+            <div className="flex w-full flex-col gap-3 lg:max-w-[243px] lg:gap-4">
+              <PhoneScreen src={src} alt={label?.after ?? ""} />
+              {label && <ScreenLabel before={label.before} after={label.after} />}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Design system ---------- */
+
+/** Figma: Case / Token row. Row on desktop; Stacked on mobile (hex and role under the name). */
+function TokenRow({ hex, name, role }: Token) {
+  return (
+    <li className="flex items-start gap-3 border-b border-line-subtle py-2.5 lg:items-center">
+      <span aria-hidden className="h-6 w-6 shrink-0 rounded-sm border border-line-subtle" style={{ backgroundColor: hex }} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-row lg:items-center lg:gap-3">
+        <span className="text-sm font-medium text-content-primary lg:flex-1">{name}</span>
+        <span className="flex gap-2 text-xs lg:contents">
+          <span className="whitespace-nowrap text-content-tertiary">{hex}</span>
+          <span className="text-content-secondary lg:w-60">{role}</span>
+        </span>
+      </div>
+    </li>
+  );
+}
+
+const TokenGroup = ({ title, tokens }: { title: string; tokens: Token[] }) => (
+  <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <h3 className={cn(overline, "text-content-tertiary")}>{title}</h3>
+    <ul>
+      {tokens.map((t) => (
+        <TokenRow key={t.name} {...t} />
+      ))}
+    </ul>
+  </div>
+);
+
+function DesignSystem({ group }: { group: GalleryGroup }) {
+  const [showAll, setShowAll] = useState(false);
+  const tokens = group.tokens ?? [];
+  const extra = group.extraTokens ?? [];
+  const all = [...tokens, ...extra];
+  const key = group.keyTokens ? all.filter((t) => group.keyTokens!.includes(t.name)) : all;
+  const full = (
+    <>
+      <TokenGroup title="shadcn/ui roles" tokens={tokens} />
+      {extra.length > 0 && <TokenGroup title="Product-specific" tokens={extra} />}
+    </>
+  );
+
+  return (
+    <section className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <h2 className={sectionTitle}>
+          <span className="lg:hidden">{group.captionShort ?? group.caption}</span>
+          <span className="hidden lg:inline">{group.caption}</span>
+        </h2>
+        {group.note && (
+          <p className="max-w-[760px] text-base text-content-secondary">
+            <span className="lg:hidden">{group.noteShort ?? group.note}</span>
+            <span className="hidden lg:inline">{group.note}</span>
+          </p>
+        )}
+      </div>
+
+      {/* Desktop: always the full list in two columns */}
+      <div className="hidden gap-8 lg:flex">{full}</div>
+
+      {/* Mobile: key tokens first, "Show all" expands both groups */}
+      <div className="flex flex-col gap-2 lg:hidden">
+        {showAll ? (
+          <div className="flex flex-col gap-8">{full}</div>
+        ) : (
+          <>
+            <h3 className={cn(overline, "text-content-tertiary")}>Key tokens</h3>
+            <ul>
+              {key.map((t) => (
+                <TokenRow key={t.name} {...t} />
+              ))}
+            </ul>
+          </>
+        )}
+        {key.length < all.length && (
+          <button
+            type="button"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((v) => !v)}
+            className="flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {showAll ? "Show less" : `Show all ${all.length} tokens`}
+            <ChevronDown className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", showAll && "rotate-180")} aria-hidden />
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- More cases ---------- */
+
+/** Case card (Figma: Case card). Cover pinned to the top at 2:1, name and type below; the whole card is the link. */
+function CaseCard({ id }: { id: string }) {
+  const c = SIDEBAR_CASES.find((x) => x.id === id)!;
+  const p = projects.find((x) => x.id === id)!;
+  return (
+    <Link
+      to={`/project/${id}`}
+      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle bg-sidebar-bg transition-colors hover:bg-sidebar-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="relative block aspect-[2/1] overflow-hidden">
+        <img
+          src={p.cover}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-x-0 top-0 h-auto w-full"
+        />
+      </span>
+      <span className="flex flex-col px-3 py-2">
+        <span className="text-sm font-medium text-content-primary">{p.title}</span>
+        <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** The next two cases in sidebar order, wrapping around: Nava → My Daily, Book&Bite; Book&Bite → Nava, My Daily. */
+function MoreCases({ id }: { id: string }) {
+  const i = SIDEBAR_CASES.findIndex((c) => c.id === id);
+  const n = SIDEBAR_CASES.length;
+  if (i < 0 || n < 2) return null;
+  const more = [1, 2].filter((k) => k < n).map((k) => SIDEBAR_CASES[(i + k) % n]);
+  return (
+    // Full-bleed line: cancels the article padding so it runs from the sidebar to the window edge.
+    <section
+      aria-labelledby="more-cases"
+      className="-mx-4 flex flex-col gap-4 border-t border-line px-4 pt-12 lg:-mx-8 lg:px-8 lg:pt-16"
+    >
+      <h2 id="more-cases" className={sectionTitle}>
+        More cases
+      </h2>
+      <div className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+        {more.map((c) => (
+          <CaseCard key={c.id} id={c.id} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Page ---------- */
+
+export default function CasePage({ project }: { project: Project }) {
+  useTitle(project.title);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [project.id]);
+
+  const screens = project.gallery?.find((g) => g.labels?.length);
+  const tokens = project.gallery?.find((g) => g.kind === "tokens");
+
+  return (
+    <article className="flex flex-col gap-12 px-4 pb-12 pt-5 lg:gap-16 lg:px-8 lg:pb-16 lg:pt-8">
+      <div className="flex flex-col gap-12 lg:gap-8">
+        <CaseHeader project={project} />
+        <img
+          src={project.cover}
+          alt={`${project.title} cover`}
+          className="aspect-[1920/1500] w-full rounded-lg border border-line-subtle object-cover"
+        />
+      </div>
+      <Overview project={project} />
+      <KeyDecisions decisions={project.decisions} />
+      {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
+      {screens && <KeyScreens group={screens} />}
+      {tokens && <DesignSystem group={tokens} />}
+      <MoreCases id={project.id} />
+    </article>
+  );
+}

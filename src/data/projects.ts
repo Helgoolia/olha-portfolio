@@ -5,6 +5,8 @@ export interface Project {
   type: string;
   tags: string[];
   problem: string;
+  /** My role, shown first in the facts card. */
+  role?: string;
   /** What I did on the project (shown as "Scope"). */
   scope: string;
   /** Year and duration, e.g. "2026 · 17 weeks". */
@@ -13,6 +15,9 @@ export interface Project {
   decisions: string[];
   /** Behance-style cover, 1920×1500. Used on the home card and as the case hero. */
   cover: string;
+  /** Homepage cover overlay: gradient colour sampled from the bottom of the cover, and title colour on it. */
+  coverScrim?: string;
+  coverTitleDark?: boolean;
   /** Full case study on Behance. */
   behance?: string;
   /** Hide from the home grid and case navigation; the case page stays reachable by direct link. */
@@ -43,6 +48,11 @@ export interface GalleryGroup {
   extraTokens?: { hex: string; name: string; role: string }[];
   /** `tokens` only: one-line explanation above the table. */
   note?: string;
+  /** Shorter title and note for mobile (e.g. "Design system"). */
+  captionShort?: string;
+  noteShort?: string;
+  /** `tokens` only: names of the tokens shown on mobile before "Show all". */
+  keyTokens?: string[];
   /** `page` only: collapsed top of the page with the fade baked in. */
   preview?: string[];
   /** Natural widths of `images`, used by `states` to keep one scale. */
@@ -68,21 +78,23 @@ export const projects: Project[] = [
     id: "nava",
     title: "Nava",
     description:
-      "A gamified walking app: a daily walk with audio practices, energy, and personal and city ratings on one shared map.",
-    type: "Mobile App · Commercial",
-    tags: ["Health & Fitness", "Gamification", "Community"],
+      "A walking game where daily audio walks earn energy for you and your city.",
+    type: "Mobile app · Commercial",
+    role: "Product designer (freelance)",
+    tags: ["Health & fitness", "Gamification", "Community"],
     problem:
-      "The walking community ran its daily practice across five tools: a Telegram channel for news, a Telegram chat per city, a Telegram bot for audio, any step tracker plus a screenshot sent to a curator, and a Google Sheet where admins tallied the rating. Progress was hard to see, the rules (7 km at 5 km/h, a monthly 9-day quest) were easy to break without noticing, and a city's shared progress lived only in chat posts.",
+      "The walking community ran its daily practice across five separate tools. Progress was hard to see, and the rules (7\u00a0km at 5\u00a0km/h, a monthly 9-day quest) were easy to break without noticing.",
     scope: "Audit of the existing journey, UX flows, UI, design system",
     timeline: "17 weeks",
     solution:
-      "One app built around a daily core loop: start a walk, listen, keep the pace, earn energy, grow. Each old tool found a place inside it: distance and pace are counted automatically, the player runs inside the walk, the quest calendar replaces the channel, the rating is calculated on the server, and the city chat and feed sit one tab away. Personal energy lights up the city on a shared planet map, so every walk counts twice: for the walker and for their city.",
+      "One app built around a daily core loop: start a walk, listen, keep the pace, earn energy, grow. Everything the five tools did now happens inside it, and distance and pace are counted automatically. Every walk also lights up the walker's city on the planet map, so it counts twice: for the walker and for the city.",
     decisions: [
-      "One core loop for free walks and quests — users learn the rules once",
-      "Every quest day has an explicit state (in progress, at risk, out, saved by subscription), with a warning before progress is lost",
+      "Free walks and quests share one loop and the same rules, so users learn them once",
+      "The quest and each of its days have separate states, shown on Home and in the quest calendar",
+      "A quest at risk shows a countdown and a way to save it before it's lost",
       "Energy is shown wherever it is earned: after a walk, on Home and in achievements",
-      "City and planet views connect personal progress to a shared goal",
-      "Edge cases designed up front: no internet, location off, deleted accounts",
+      "City and planet views show how each walk adds to the city's progress",
+      "Edge cases designed up front: no internet, no GPS signal, location off, deleted and blocked accounts",
     ],
     behance: "https://www.behance.net/gallery/257722479/Nava-Walking-Game-Mobile-App",
     cover: "/projects/Nava/cover.webp",
@@ -109,10 +121,14 @@ export const projects: Project[] = [
       { caption: "Community: feed, city chat, profile", images: [nv("07-1-phone"), nv("07-2-phone"), nv("07-3-phone")] },
       { caption: "Edge cases", images: [nv("08-1-phone"), nv("08-2-phone"), nv("08-3-phone")] },
       {
-        caption: "Design system: tokens mapped to shadcn/ui",
+        caption: "Design system on shadcn/ui",
         kind: "tokens",
         images: [],
-        note: "The brief asked for a system based on shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library; product-specific tokens are added only where the brand and walking states need them.",
+        captionShort: "Design system",
+        noteShort:
+          "Tokens mapped to shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library.",
+        keyTokens: ["Surface/Background", "Surface/Card", "Content/Foreground", "Brand/Primary", "Brand/Secondary"],
+        note: "The brief asked for a system based on shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library. Product-specific tokens are added only where the brand and walking states need them.",
         tokens: [
           { hex: "#090E1A", name: "Surface/Background", role: "background" },
           { hex: "#171C31", name: "Surface/Card", role: "card" },
@@ -137,24 +153,36 @@ export const projects: Project[] = [
   {
     id: "MyDaily",
     title: "My Daily",
-    description: "A time-tracking app where tasks and time live together: plan, start a timer, see where the day went.",
-    type: "Mobile App · Concept",
-    tags: ["Productivity", "Time Tracking", "AI"],
-    problem: "Most productivity apps split planning and time tracking into separate tools, so tasks drift away from reality and logging time feels like a chore.",
-    scope: "UX, UI, design system, redesign after interview feedback",
-    solution: "Tasks and time in one flow. Start a timer right from a task, let AI break a big task into subtasks, and review the day in Activity, including unassigned time that can be attached to a task later.",
+    description: "A day planner where you start the timer first and sort tasks later.",
+    type: "Mobile app · Concept",
+    role: "Product designer (personal project)",
+    tags: ["Productivity", "Time tracking", "AI"],
+    problem: "Work often starts before it has a name: a quick call, a fix, a detour. If the timer needs a task first, that time goes untracked or lands on the wrong task, and the day's record stops matching what actually happened.",
+    scope: "UX, UI, design system, redesign after a design review",
+    solution: "Everything waits in To-Do, and today's tasks move to Activity, where the timer starts from the task row. Play in the tab bar starts the clock right away as an unnamed entry, and the time can be assigned to a task later, today or from History. Each task keeps a time log by day that can be shared as a PDF.",
     decisions: [
-      "The timer starts from the task row, with no switching between planning and tracking",
-      "AI suggests subtasks for big tasks; the user keeps or edits them",
-      "Unassigned time isn't lost: it can be assigned later, and History allows reassigning",
-      "Today and History are separate: today stays focused, the past stays easy to review",
-      "Six colour modes in the design system, one per task type (Focus, Urgent, Routine…)",
-      "Sharing built in: a visit card from the profile (PDF) and logs of completed tasks",
+      "Play in the tab bar starts tracking at once; the entry gets a task later",
+      "Unassigned time stays visible with a warning until it's assigned, today or in History",
+      "To-Do holds everything; Activity holds only today's tasks, so the day stays short",
+      "AI suggests subtasks for a big task; the user replaces their list or adds to it",
+      "Sharing built in: a time log per task and a visit card from the profile, both as PDF",
     ],
     behance: "https://www.behance.net/gallery/249149985/My-Daily-Productivity-Mobile-App",
     cover: "/projects/MyDaily/cover.webp",
+    coverScrim: "#26252a",
     flow: md("00-flow"),
     gallery: [
+      {
+        caption: "Key screens",
+        images: [md("02-3-phone"), md("08-3-phone"), md("09-phone"), md("11-3-phone"), md("06-phone")],
+        labels: [
+          { after: "AI suggests subtasks" },
+          { after: "Play first, name it later" },
+          { after: "Assign, create a task or clear" },
+          { after: "Reassign time from History" },
+          { after: "Time log by day, as a PDF" },
+        ],
+      },
       { caption: "Profile & visit card", images: [md("01-1-phone"), md("01-2-phone"), md("01-3-phone")] },
       { caption: "Tasks & AI subtasks", images: [md("02-1-phone"), md("02-2-phone"), md("02-3-phone")] },
       { caption: "To-Do list", images: [md("03-phone")] },
@@ -170,25 +198,39 @@ export const projects: Project[] = [
   },
   {
     id: "book-and-bite",
-    title: "Book & Bite",
-    description: "Restaurant discovery and table booking in one flow, down to choosing a table on the hall map.",
-    type: "Mobile App · Concept",
-    tags: ["Food & Dining", "Booking", "Competitor Analysis"],
-    problem: "Finding a place and booking a table usually means switching between rating sites, maps and phone calls. Book&Bite brings discovery and reservations into one mobile flow.",
+    title: "Book&Bite",
+    description: "Restaurant search and booking, down to a table on the hall map.",
+    type: "Mobile app · Concept",
+    role: "Product designer (personal project)",
+    tags: ["Food & dining", "Booking", "Discovery"],
+    problem: "Booking a table often means a long form or a phone call, it's hard to find a place that fits your criteria, and the table itself is a surprise. You rarely see the hall or get to pick a spot.",
     scope: "Competitor analysis, IA, UX, UI, design system, prototype",
     timeline: "8 weeks",
-    solution: "Search with filters, a restaurant page with everything needed to decide, then booking in two steps: date, time and guests → a table on an interactive hall layout → summary. Reservations live in My Places, where they can be tracked or cancelled.",
+    solution: "Search with filters and a restaurant page with everything needed to decide. Booking takes a few steps: date, time and guests, then a hall and a table on the layout, where only tables that fit the time and party size can be picked, then a summary. Reservations live in My Places, where they can be tracked or cancelled.",
     decisions: [
       "Location, date, time and guests are set once on Home and carried through search",
-      "Filters for cuisine, bill, distance, kids' menu and vegan options, shown as chips on the list",
-      "A table is chosen on an interactive hall layout: halls, VIP rooms, terrace",
+      "Filters for cuisine, price, distance, kids' menu and vegan options, shown as chips on the list",
+      "A table is chosen in two steps on the layout: the hall first, then a table; only tables that fit the party size and time can be picked",
       "An editable summary before confirming the booking",
       "After booking: a Pending status and Cancel right in My Places",
     ],
     behance: "https://www.behance.net/gallery/223127429/Book-Bite-Restaurant-Booking-App",
     cover: "/projects/book-and-bite/cover.webp",
+    coverScrim: "#cddcc3",
+    coverTitleDark: true,
     flow: bb("00-flow"),
     gallery: [
+      {
+        caption: "Key screens",
+        images: [bb("04-1-phone"), bb("05-2-phone"), bb("05-3-phone"), bb("06-1-phone"), bb("06-3-phone")],
+        labels: [
+          { after: "Filters as chips on the list" },
+          { after: "Pick a hall on the layout" },
+          { after: "Choose a table" },
+          { after: "Editable summary" },
+          { after: "Track or cancel in My Places" },
+        ],
+      },
       { caption: "Home, location & guests", images: [bb("01-1-phone"), bb("01-2-phone"), bb("01-3-phone")] },
       { caption: "Search", images: [bb("02-phone")] },
       { caption: "Filters", images: [bb("03-phone")] },
