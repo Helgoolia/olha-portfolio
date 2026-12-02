@@ -117,7 +117,7 @@
   /*
     Scrollbars on the site's tokens. Chromium/Safari: ::-webkit-scrollbar (lets us set the hover colour;
     Chrome ignores these pseudo-elements once scrollbar-color is set, so that is Firefox-only below).
-    Thumb border/default, hover text/tertiary; 10 px with a 3 px transparent inset, so it looks thin.
+    Thumb border/default (gray/750), hover gray/700: one quiet step lighter; 10 px with a 3 px transparent inset, so it looks thin.
   */
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
@@ -127,7 +127,7 @@
     border-radius: 9999px;
     background-clip: padding-box;
   }
-  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: hsl(var(--text-tertiary)); }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: hsl(var(--gray-700)); }
   @supports not selector(::-webkit-scrollbar) {
     * { scrollbar-width: thin; scrollbar-color: hsl(var(--border-default)) transparent; }
   }
