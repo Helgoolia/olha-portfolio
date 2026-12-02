@@ -26,7 +26,11 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar />
-        <main className="min-w-0 flex-1">
+        {/*
+          One page-level fade when the page changes (keyed by pathname): 200 ms, no movement.
+          Switching the homepage preview keeps the same pathname, so it does not replay. Off with reduced motion.
+        */}
+        <main key={pathname} className="page-enter min-w-0 flex-1">
           <Outlet />
         </main>
         <footer className="border-t border-line-subtle bg-sidebar-bg px-4 pb-8 pt-6 lg:hidden">
