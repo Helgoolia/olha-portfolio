@@ -110,6 +110,26 @@
 
   html {
     scroll-behavior: smooth;
+    /* Dark native UI (scrollbars, form controls) to match the site */
+    color-scheme: dark;
+  }
+
+  /*
+    Scrollbars on the site's tokens. Chromium/Safari: ::-webkit-scrollbar (lets us set the hover colour;
+    Chrome ignores these pseudo-elements once scrollbar-color is set, so that is Firefox-only below).
+    Thumb = Secondary button tokens: surface/raised at rest, surface/hover on hover and while dragging (no pressed state); 10 px with a 3 px transparent inset, so it looks thin.
+  */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--surface-raised));
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: hsl(var(--surface-hover)); }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: hsl(var(--surface-raised)) transparent; }
   }
 }
 

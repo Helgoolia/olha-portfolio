@@ -15,6 +15,9 @@ export interface Project {
   decisions: string[];
   /** Behance-style cover, 1920×1500. Used on the home card and as the case hero. */
   cover: string;
+  /** Homepage cover overlay: gradient colour sampled from the bottom of the cover, and title colour on it. */
+  coverScrim?: string;
+  coverTitleDark?: boolean;
   /** Full case study on Behance. */
   behance?: string;
   /** Hide from the home grid and case navigation; the case page stays reachable by direct link. */
@@ -166,6 +169,7 @@ export const projects: Project[] = [
     ],
     behance: "https://www.behance.net/gallery/249149985/My-Daily-Productivity-Mobile-App",
     cover: "/projects/MyDaily/cover.webp",
+    coverScrim: "#26252a",
     flow: md("00-flow"),
     gallery: [
       {
@@ -212,6 +216,8 @@ export const projects: Project[] = [
     ],
     behance: "https://www.behance.net/gallery/223127429/Book-Bite-Restaurant-Booking-App",
     cover: "/projects/book-and-bite/cover.webp",
+    coverScrim: "#cddcc3",
+    coverTitleDark: true,
     flow: bb("00-flow"),
     gallery: [
       {

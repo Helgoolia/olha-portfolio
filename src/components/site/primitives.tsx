@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** Fact chip under a case (Figma: Tag). Not clickable. */
 export const Tag = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex shrink-0 items-center rounded-full border border-line px-3 py-1 text-xs text-content-secondary">
+  <span className="inline-flex shrink-0 items-center rounded-full border border-line bg-canvas px-3 py-1 text-xs text-content-secondary">
     {children}
   </span>
 );

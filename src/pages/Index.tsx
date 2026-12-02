@@ -23,8 +23,15 @@ const CASES = SIDEBAR_CASES.map((c) => ({ ...c, project: projects.find((p) => p.
 
 /** Cover crop as in Figma: full width, pinned to the top, only the bottom is cut (equal margins around the background title). */
 const coverImg = "h-full w-full object-cover object-top";
+/**
+ * Desktop cover: fit the width, pinned to the top. A wider box crops the bottom; a narrower (taller) box shows
+ * the cover's own bottom colour under the image (coverScrim), so the art is never cropped at the sides.
+ */
+const coverFitWidth = "absolute inset-x-0 top-0 h-auto w-full";
 /** Wide art next to each cover: /projects/Nava/cover.webp → /projects/Nava/cover-wide.webp */
 const coverWide = (cover: string) => cover.replace(/\.webp$/, "-wide.webp");
+/** Bottom gradient in the cover's own colour, eased so there is no solid band: solid only at the very bottom edge. */
+const scrim = (hex: string) => `linear-gradient(to bottom, ${hex}00 0%, ${hex}40 35%, ${hex}a6 70%, ${hex}e6 90%, ${hex} 100%)`;
 
 const Intro = ({ small }: { small?: boolean }) => (
   <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -50,37 +57,43 @@ function DesktopHome({ project }: { project: Project }) {
         <StatusCard className="shrink-0" />
       </header>
 
-      {/* All covers stay mounted, so a click swaps instantly (no load on click). */}
-      <Link
-        to={`/project/${project.id}`}
-        tabIndex={-1}
-        aria-hidden
-        className="cover-box relative min-h-[320px] flex-1 overflow-hidden rounded-lg border border-line"
-      >
-        {CASES.map(({ id, project: p }) => (
-          <div
-            key={id}
-            className={cn(
-              "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
-              id === project.id ? "opacity-100" : "opacity-0",
-            )}
-          >
-            <img src={p.cover} alt="" className={cn(coverImg, "cover-narrow")} />
-            <img src={coverWide(p.cover)} alt="" className={cn(coverImg, "cover-wide")} />
-          </div>
-        ))}
-      </Link>
+      {/*
+        Cover with the case title, tags and Open case laid on its bottom, so the case reads as one block
+        apart from the site header above. All covers stay mounted, so a click swaps instantly.
+        The gradient takes its colour from the bottom of each cover (projects.ts coverScrim).
+      */}
+      <div className="cover-box relative min-h-[320px] flex-1 overflow-hidden rounded-lg border border-line">
+        <Link to={`/project/${project.id}`} tabIndex={-1} aria-hidden className="absolute inset-0">
+          {CASES.map(({ id, project: p }) => (
+            <div
+              key={id}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
+                id === project.id ? "opacity-100" : "opacity-0",
+              )}
+              style={{ backgroundColor: p.coverScrim ?? "#0f1016" }}
+            >
+              <img src={p.cover} alt="" className={cn(coverFitWidth, "cover-narrow")} />
+              <img src={coverWide(p.cover)} alt="" className={cn(coverFitWidth, "cover-wide")} />
+              <span
+                className="absolute inset-x-0 bottom-0 h-[180px]"
+                style={{ backgroundImage: scrim(p.coverScrim ?? "#0f1016") }}
+              />
+            </div>
+          ))}
+        </Link>
 
-      <div className="flex items-center justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h2 className="font-heading text-title text-content-primary">
-            <Link to={`/project/${project.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              {project.title}
-            </Link>
-          </h2>
-          <TagList tags={project.tags} />
+        <div className="pointer-events-none absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
+          <div className="pointer-events-auto flex min-w-0 flex-col gap-2">
+            <h2 className={cn("font-heading text-title", project.coverTitleDark ? "text-canvas" : "text-content-primary")}>
+              <Link to={`/project/${project.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {project.title}
+              </Link>
+            </h2>
+            <TagList tags={project.tags} />
+          </div>
+          <OpenCaseLink id={project.id} className="pointer-events-auto shrink-0" />
         </div>
-        <OpenCaseLink id={project.id} className="shrink-0" />
       </div>
     </div>
   );
@@ -100,7 +113,7 @@ function CaseAccordion({
     <li
       className={cn(
         "flex flex-col gap-3 rounded-lg border p-2 transition-colors",
-        open ? "border-line-subtle bg-brand-subtle" : "border-transparent",
+        open ? "border-line bg-sidebar-bg" : "border-transparent",
       )}
     >
       <button
@@ -116,7 +129,7 @@ function CaseAccordion({
           <span className="truncate text-xs text-content-tertiary">{subtitle}</span>
         </span>
         <ChevronDown
-          className={cn("h-4 w-4 shrink-0 text-content-secondary transition-transform motion-reduce:transition-none", open && "rotate-180")}
+          className={cn("h-4 w-4 shrink-0 text-content-tertiary transition-transform motion-reduce:transition-none", open && "rotate-180")}
           aria-hidden
         />
       </button>
