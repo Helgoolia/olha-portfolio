@@ -17,7 +17,7 @@ const OLD_ANCHORS: Record<string, string> = {
   illustrations: "/illustrations",
 };
 
-const LAST_ROLE = "Last role: UX/UI Designer at MW MEDIA Global, an AI SaaS startup in Germany";
+const LAST_ROLE = "Last role: UX/UI Designer, two AI SaaS products for a German media company";
 
 const CASES = SIDEBAR_CASES.map((c) => ({ ...c, project: projects.find((p) => p.id === c.id)! }));
 
@@ -38,8 +38,6 @@ const Intro = ({ small }: { small?: boolean }) => (
     <p className={cn("text-content-secondary", small ? "text-xs" : "text-sm")}>{LAST_ROLE}</p>
     <h1 className="font-heading text-lead text-content-primary">
       Mobile and SaaS products for early-stage startups.
-      <br />
-      From first user flows to a dev-ready design system.
     </h1>
   </div>
 );
