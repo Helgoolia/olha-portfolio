@@ -34,21 +34,7 @@ function CaseHeader({ project }: { project: Project }) {
 
   return (
     <header className="flex flex-col gap-4">
-      {/* Desktop: breadcrumb */}
-      <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-xs lg:flex">
-        <Link
-          to={home}
-          className="rounded-[4px] text-content-tertiary transition-colors hover:text-content-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Home
-        </Link>
-        <span className="text-content-tertiary" aria-hidden>
-          /
-        </span>
-        <span className="text-content-secondary" aria-current="page">
-          {project.title}
-        </span>
-      </nav>
+      {/* Desktop has no breadcrumb (2 Dec): two levels repeated the title; home is the logo in the sidebar */}
       {/* Mobile: one 40px tap target back to the case list */}
       <Link
         to={home}
