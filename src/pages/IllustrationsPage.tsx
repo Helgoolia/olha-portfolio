@@ -55,7 +55,7 @@ function Header() {
           <h1 className="font-heading text-page text-content-primary">Illustrations</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
             Characters from Ineffable Monsters, my growing series of vector art.
-            <br className="hidden lg:inline" /> Drawing came before product design, and it's still my hobby.
+            <br className="hidden xl:inline" /> Drawing came before product design, and it's still my hobby.
           </p>
         </div>
         <div className="flex flex-col lg:shrink-0 lg:items-end">

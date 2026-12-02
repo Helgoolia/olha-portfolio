@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GalleryGroup, Project } from "@/data/projects";
 import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
-import { CaseTile } from "@/components/shell/parts";
 import { TagList, secondaryButton } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /*
  * New case page (Figma: Case — Nava desktop / mobile 390).
- * Structure: header → cover → Problem/Solution + facts → Key decisions → flow → key screens → design system → Previous/Next.
+ * Structure: header → cover → Problem/Solution + facts → Key decisions → flow → key screens → design system → More cases.
  * Desktop = lg and up (sidebar layout); below lg the mobile layout (Back link, horizontal scroll rows).
  */
 
@@ -289,40 +288,55 @@ function DesignSystem({ group }: { group: GalleryGroup }) {
   );
 }
 
-/* ---------- Previous / Next ---------- */
+/* ---------- More cases ---------- */
 
-function CaseNavCard({ id, direction }: { id: string; direction: "prev" | "next" }) {
+/** Case card (Figma: Case card). Cover pinned to the top at 2:1, name and type below; the whole card is the link. */
+function CaseCard({ id }: { id: string }) {
   const c = SIDEBAR_CASES.find((x) => x.id === id)!;
-  const title = projects.find((p) => p.id === id)!.title;
-  const next = direction === "next";
+  const p = projects.find((x) => x.id === id)!;
   return (
     <Link
       to={`/project/${id}`}
-      className={cn(
-        "flex flex-1 items-center gap-3 rounded-lg border border-line-subtle bg-surface-raised py-2 transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        next ? "pl-2 pr-5" : "flex-row-reverse pl-5 pr-2 text-right",
-      )}
+      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle bg-sidebar-bg transition-colors hover:bg-sidebar-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <CaseTile logo={c.logo} size={40} />
-      <span className={cn("flex min-w-0 flex-1 flex-col", !next && "items-end")}>
-        <span className="text-xs text-content-tertiary">{next ? "Next" : "Previous"}</span>
-        <span className="truncate font-heading text-lead text-content-primary">{title}</span>
+      <span className="relative block aspect-[2/1] overflow-hidden">
+        <img
+          src={p.cover}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-x-0 top-0 h-auto w-full"
+        />
       </span>
-      {next ? <ArrowRight className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden /> : <ArrowLeft className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden />}
+      <span className="flex flex-col px-3 py-2">
+        <span className="text-sm font-medium text-content-primary">{p.title}</span>
+        <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
+      </span>
     </Link>
   );
 }
 
-function CaseNav({ id }: { id: string }) {
+/** The next two cases in sidebar order, wrapping around: Nava → My Daily, Book&Bite; Book&Bite → Nava, My Daily. */
+function MoreCases({ id }: { id: string }) {
   const i = SIDEBAR_CASES.findIndex((c) => c.id === id);
-  const prev = i > 0 ? SIDEBAR_CASES[i - 1] : null;
-  const next = i >= 0 && i < SIDEBAR_CASES.length - 1 ? SIDEBAR_CASES[i + 1] : null;
-  if (!prev && !next) return null;
+  const n = SIDEBAR_CASES.length;
+  if (i < 0 || n < 2) return null;
+  const more = [1, 2].filter((k) => k < n).map((k) => SIDEBAR_CASES[(i + k) % n]);
   return (
-    <nav aria-label="Other cases" className="flex flex-col gap-2 lg:flex-row lg:gap-4">
-      {prev && <CaseNavCard id={prev.id} direction="prev" />}
-      {next && <CaseNavCard id={next.id} direction="next" />}
-    </nav>
+    // Full-bleed line: cancels the article padding so it runs from the sidebar to the window edge.
+    <section
+      aria-labelledby="more-cases"
+      className="-mx-4 flex flex-col gap-4 border-t border-line px-4 pt-12 lg:-mx-8 lg:px-8 lg:pt-16"
+    >
+      <h2 id="more-cases" className={sectionTitle}>
+        More cases
+      </h2>
+      <div className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+        {more.map((c) => (
+          <CaseCard key={c.id} id={c.id} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -352,7 +366,7 @@ export default function CasePage({ project }: { project: Project }) {
       {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
       {screens && <KeyScreens group={screens} />}
       {tokens && <DesignSystem group={tokens} />}
-      <CaseNav id={project.id} />
+      <MoreCases id={project.id} />
     </article>
   );
 }
