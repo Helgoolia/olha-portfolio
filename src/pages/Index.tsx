@@ -17,7 +17,8 @@ const OLD_ANCHORS: Record<string, string> = {
   illustrations: "/illustrations",
 };
 
-const LAST_ROLE = "Last role: UX/UI Designer at MW MEDIA Global, an AI SaaS startup in Germany";
+// Two lines on desktop, so the left side matches the three-line status card; one flowing line on mobile.
+const LAST_ROLE = ["Last role: UX/UI Designer", "2 AI SaaS products for a German media company"] as const;
 
 const CASES = SIDEBAR_CASES.map((c) => ({ ...c, project: projects.find((p) => p.id === c.id)! }));
 
@@ -35,11 +36,16 @@ const scrim = (hex: string) => `linear-gradient(to bottom, ${hex}00 0%, ${hex}40
 
 const Intro = ({ small }: { small?: boolean }) => (
   <div className="flex min-w-0 flex-1 flex-col gap-3">
-    <p className={cn("text-content-secondary", small ? "text-xs" : "text-sm")}>{LAST_ROLE}</p>
+    <p className={cn("text-content-secondary", small ? "text-xs" : "text-sm")}>
+      {LAST_ROLE[0]}
+      <span className="hidden lg:inline">
+        <br />
+      </span>
+      <span className="lg:hidden">, </span>
+      {LAST_ROLE[1]}
+    </p>
     <h1 className="font-heading text-lead text-content-primary">
       Mobile and SaaS products for early-stage startups.
-      <br />
-      From first user flows to a dev-ready design system.
     </h1>
   </div>
 );

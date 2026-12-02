@@ -22,7 +22,7 @@ const EXPERIENCE: Role[] = [
   {
     year: "2025",
     title: "UX/UI Designer · MW MEDIA Global, Germany",
-    text: "Two AI SaaS products and their design system, from scratch in 8 months (NDA).",
+    text: "2 AI SaaS products and their design system, from scratch in 8 months (NDA).",
   },
   {
     year: "2021",
