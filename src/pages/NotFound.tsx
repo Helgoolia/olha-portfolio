@@ -15,7 +15,7 @@ const NotFound = () => {
           <h1 className="font-heading text-page text-content-primary">Page not found</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
             This page doesn't exist or has moved.
-            <br className="hidden lg:inline" /> The cases and everything else are in the menu.
+            <br className="hidden xl:inline" /> The cases and everything else are in the menu.
           </p>
         </div>
         <div className="flex flex-col lg:shrink-0 lg:items-end">

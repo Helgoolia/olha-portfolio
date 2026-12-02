@@ -48,7 +48,7 @@ function Header({ className }: { className?: string }) {
       <h1 className="font-heading text-page text-content-primary">About</h1>
       <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
         Product designer in Kyiv, working on mobile and SaaS products.
-        <br className="hidden lg:inline" /> From first user flows to UI and a system developers can build on.
+        <br className="hidden xl:inline" /> From first user flows to UI and a system developers can build on.
       </p>
     </header>
   );
@@ -85,7 +85,7 @@ function OffScreen({ className }: { className?: string }) {
       {/* Two lines on desktop: the motto, then the cat (same pattern as the page leads) */}
       <p className="max-w-[720px] text-pretty text-sm text-content-secondary">
         Driven by logic, usability and cats.
-        <br className="hidden lg:inline" /> Mine reviews every layout from the keyboard, and blocks the monitor when he
+        <br className="hidden xl:inline" /> Mine reviews every layout from the keyboard, and blocks the monitor when he
         thinks it's time for a break.
       </p>
     </section>

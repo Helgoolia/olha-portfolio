@@ -122,8 +122,8 @@ export default function AiWorkflowPage() {
                   sizes="(min-width: 768px) 50vw, 100vw"
                   width={1952}
                   height={1224}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  {...{ fetchpriority: "high" }} /* React 18 drops the camelCase prop */
                   alt="A pull request for this site on GitHub: commits by Claude, merged by me after reviewing each preview."
                   className="absolute inset-x-0 top-0 w-full"
                 />
