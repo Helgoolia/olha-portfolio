@@ -27,7 +27,7 @@ const CARDS = [
   {
     title: "Design to working product",
     tools: "Claude Code · GitHub · Vercel",
-    text: "The web version of My Daily is designed and built with Claude: changes come as pull requests, I test each preview in the browser, then merge. The first version is live and in user testing.",
+    text: "The web version of My Daily is designed and built with Claude. Changes come as pull requests; I test each preview in the browser, then merge. The first version is live and in user testing.",
     // ?t=portfolio tags visits from this site in Clarity.
     link: { label: "Open My Daily web", href: "https://my-daily-black.vercel.app/?t=portfolio" },
   },
