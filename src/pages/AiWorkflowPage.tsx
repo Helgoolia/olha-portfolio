@@ -63,7 +63,8 @@ export default function AiWorkflowPage() {
               <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
             </p>
           </div>
-          <div className="flex shrink-0 flex-col gap-2 lg:items-end lg:gap-3">
+          {/* Desktop: tools fill the right side of the header */}
+          <div className="hidden shrink-0 flex-col items-end gap-3 lg:flex">
             <p className={groupLabel} aria-hidden>
               Tools
             </p>
@@ -75,6 +76,14 @@ export default function AiWorkflowPage() {
       {/* Size container: columns switch on the content width (it changes with the sidebar), not the window */}
       <div className="flex flex-col gap-10 [container-type:inline-size]">
         {/* Two labelled groups, 40 apart, so the 3 steps and 3 cards don't read as pairs */}
+        {/* Below lg: tools are their own group, like Process and Where I use AI */}
+        <section aria-labelledby="ai-stack" className="flex flex-col gap-3 lg:hidden">
+          <h2 id="ai-stack" className={groupLabel}>
+            Tools
+          </h2>
+          <ToolLogos className="flex gap-2" />
+        </section>
+
         <section aria-labelledby="ai-process" className="flex flex-col gap-3">
           <h2 id="ai-process" className={groupLabel}>
             Process
