@@ -33,7 +33,7 @@ const EXPERIENCE: Role[] = [
   { year: "Before", title: "Vector Illustrator · freelance", text: "Character illustration, now a hobby." },
 ];
 
-const SKILLS = ["Product design", "User flows", "Design systems", "AI-assisted design", "Prototyping", "Mobile & SaaS UI", "Figma"];
+const SKILLS = ["Product design", "User flows", "Interaction design", "Design systems", "AI-assisted design", "Prototyping", "Mobile & SaaS UI", "Figma"];
 
 function Header({ className }: { className?: string }) {
   return (
@@ -47,8 +47,8 @@ function Header({ className }: { className?: string }) {
       </Link>
       <h1 className="font-heading text-page text-content-primary">About</h1>
       <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
-        Product designer in Kyiv, working on mobile and SaaS products.
-        <br className="hidden xl:inline" /> From first user flows to UI and a system developers can build on.
+        Product designer in Kyiv, working remotely with cross-functional teams.
+        <br className="hidden xl:inline" /> I start from the problem and its rules, then shape the flows and UI.
       </p>
     </header>
   );
