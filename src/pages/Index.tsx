@@ -45,8 +45,10 @@ const Intro = ({ small }: { small?: boolean }) => (
       <span className="lg:hidden">, </span>
       {LAST_ROLE[1]}
     </p>
-    <h1 className="font-heading text-lead text-content-primary">
-      Product design for mobile and web, from user flows to a dev-ready design system.
+    <h1 className="text-pretty font-heading text-lead text-content-primary">
+      {/* Two clauses, one per line when there is room; "dev-ready" never splits at its hyphen. */}
+      Product design for mobile and web,
+      <br className="hidden xl:inline" /> from user flows to a <span className="whitespace-nowrap">dev-ready</span> design system.
     </h1>
   </div>
 );

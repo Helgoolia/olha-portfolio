@@ -47,8 +47,8 @@ function Header({ className }: { className?: string }) {
       </Link>
       <h1 className="font-heading text-page text-content-primary">About</h1>
       <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
-        Product designer in Kyiv, working on mobile and SaaS products.
-        <br className="hidden xl:inline" /> From first user flows to UI and a system developers can build on.
+        Product designer in Kyiv, working remotely with product teams.
+        <br className="hidden xl:inline" /> I start from the problem and the rules behind it, then shape the flows and the UI.
       </p>
     </header>
   );
