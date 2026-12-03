@@ -33,7 +33,7 @@ const EXPERIENCE: Role[] = [
   { year: "Before", title: "Vector Illustrator · freelance", text: "Character illustration, now a hobby." },
 ];
 
-const SKILLS = ["Product design", "User flows", "Interaction design", "Design systems", "AI-assisted design", "Prototyping", "Mobile & SaaS UI", "Figma"];
+const SKILLS = ["Product design", "User flows", "Interaction design", "Design systems", "AI-assisted design", "Prototyping", "Mobile & web UI", "Figma"];
 
 function Header({ className }: { className?: string }) {
   return (
