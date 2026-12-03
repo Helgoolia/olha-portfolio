@@ -46,7 +46,7 @@ const Intro = ({ small }: { small?: boolean }) => (
       {LAST_ROLE[1]}
     </p>
     <h1 className="font-heading text-lead text-content-primary">
-      Mobile and SaaS products for early-stage startups.
+      Product design for mobile and web, from user flows to a dev-ready design system.
     </h1>
   </div>
 );
