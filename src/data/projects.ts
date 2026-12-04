@@ -20,6 +20,8 @@ export interface Project {
   coverTitleDark?: boolean;
   /** Full case study on Behance. */
   behance?: string;
+  /** Live product (opens in a new tab); `?t=portfolio` tags the visit in Clarity. */
+  liveUrl?: string;
   /** Hide from the home grid and case navigation; the case page stays reachable by direct link. */
   hidden?: boolean;
   /** Optional user flow / structure diagram, shown before the gallery. */
@@ -168,6 +170,7 @@ export const projects: Project[] = [
       "Sharing built in: a time log per task and a visit card from the profile, both as PDF",
     ],
     behance: "https://www.behance.net/gallery/249149985/My-Daily-Productivity-Mobile-App",
+    liveUrl: "https://my-daily-black.vercel.app/?t=portfolio",
     cover: "/projects/MyDaily/cover.webp",
     coverScrim: "#26252a",
     flow: md("00-flow"),

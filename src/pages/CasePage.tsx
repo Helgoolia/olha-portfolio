@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { GalleryGroup, Project } from "@/data/projects";
 import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
-import { TagList, secondaryButton } from "@/components/site/primitives";
+import { TagList, primaryButton, secondaryButton } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /*
@@ -31,6 +31,14 @@ function CaseHeader({ project }: { project: Project }) {
       <ArrowUpRight className="h-4 w-4" aria-hidden />
     </a>
   );
+  // Live product is the main action when it exists (Primary). Desktop: Behance, then Primary on the right;
+  // mobile: stacked, Primary first.
+  const live = project.liveUrl && (
+    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={cn(primaryButton, "w-full lg:w-auto")}>
+      Try the web version
+      <ArrowUpRight className="h-4 w-4" aria-hidden />
+    </a>
+  );
 
   return (
     <header className="flex flex-col gap-4">
@@ -51,8 +59,9 @@ function CaseHeader({ project }: { project: Project }) {
           <TagList tags={project.tags} />
         </div>
         {/* No type overline: commercial / personal already shows in the facts card (Role) */}
-        <div className="flex flex-col lg:shrink-0 lg:items-end lg:justify-end">
+        <div className="flex flex-col-reverse gap-2 lg:shrink-0 lg:flex-row lg:items-end lg:justify-end lg:gap-3">
           {behance}
+          {live}
         </div>
       </div>
     </header>
