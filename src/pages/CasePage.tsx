@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { GalleryGroup, Project } from "@/data/projects";
 import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
-import { TagList, secondaryButton } from "@/components/site/primitives";
+import { TagList, primaryButton, secondaryButton } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /*
@@ -26,8 +26,16 @@ function CaseHeader({ project }: { project: Project }) {
   // "Home" on both sizes; it returns to the homepage preview of this case (mobile: this case open in the accordion).
   const home = `/?case=${project.id}`;
   const behance = project.behance && (
-    <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
+    <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full sm:w-auto")}>
       Full case on Behance
+      <ArrowUpRight className="h-4 w-4" aria-hidden />
+    </a>
+  );
+  // Live product is the main action when it exists (Primary). Desktop: Behance, then Primary on the right;
+  // mobile: stacked, Primary first.
+  const live = project.liveUrl && (
+    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={cn(primaryButton, "w-full sm:w-auto")}>
+      Try the web version
       <ArrowUpRight className="h-4 w-4" aria-hidden />
     </a>
   );
@@ -44,15 +52,21 @@ function CaseHeader({ project }: { project: Project }) {
         Home
       </Link>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+      {/* One rule for every case: buttons sit under the tags (full width on phones, a left-aligned row from sm)
+          and move next to the text from xl. With two buttons the lead would get squeezed earlier, and the
+          same rule keeps Nava, My Daily and Book&Bite alike. */}
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
           <TagList tags={project.tags} />
         </div>
         {/* No type overline: commercial / personal already shows in the facts card (Role) */}
-        <div className="flex flex-col lg:shrink-0 lg:items-end lg:justify-end">
+        {/* Phones: stacked, Primary first. From sm: a row, Primary first on the left. From xl: on the right,
+            Behance then Primary (main action at the edge, as on the homepage). */}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row-reverse sm:justify-end sm:gap-3 xl:shrink-0 xl:flex-row xl:items-end">
           {behance}
+          {live}
         </div>
       </div>
     </header>

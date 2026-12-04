@@ -26,7 +26,8 @@ export const primaryButton =
 
 /** Secondary M button (Figma: Button, Secondary): action next to the main one (Full case on Behance). */
 export const secondaryButton =
-  "inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-5 py-3 text-button-m text-content-primary transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  // padding minus the 1px border, so it is 44px tall like Primary (Figma strokes inside)
+  "inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-[19px] py-[11px] text-button-m text-content-primary transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 /** Button icon (Figma: Button icon, Size S, 32×32, icon 16). The ::after widens the tap area to 44. Needs an aria-label. */
 const iconButtonBase =
