@@ -26,7 +26,7 @@ function CaseHeader({ project }: { project: Project }) {
   // "Home" on both sizes; it returns to the homepage preview of this case (mobile: this case open in the accordion).
   const home = `/?case=${project.id}`;
   const behance = project.behance && (
-    <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
+    <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full", project.liveUrl ? "sm:w-auto" : "lg:w-auto")}>
       Full case on Behance
       <ArrowUpRight className="h-4 w-4" aria-hidden />
     </a>
@@ -34,7 +34,7 @@ function CaseHeader({ project }: { project: Project }) {
   // Live product is the main action when it exists (Primary). Desktop: Behance, then Primary on the right;
   // mobile: stacked, Primary first.
   const live = project.liveUrl && (
-    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={cn(primaryButton, "w-full lg:w-auto")}>
+    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={cn(primaryButton, "w-full sm:w-auto")}>
       Try the web version
       <ArrowUpRight className="h-4 w-4" aria-hidden />
     </a>
@@ -52,14 +52,24 @@ function CaseHeader({ project }: { project: Project }) {
         Home
       </Link>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+      {/* Two buttons need more room: they move next to the text only from xl, otherwise the lead gets squeezed. */}
+      <div className={cn("flex flex-col gap-4", live ? "xl:flex-row xl:items-end xl:gap-8" : "lg:flex-row lg:items-end lg:gap-8")}>
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
           <TagList tags={project.tags} />
         </div>
         {/* No type overline: commercial / personal already shows in the facts card (Role) */}
-        <div className="flex flex-col-reverse gap-2 lg:shrink-0 lg:flex-row lg:items-end lg:justify-end lg:gap-3">
+        {/* One button: column below lg, right side from lg. Two: stacked on phones (Primary first), a left-aligned
+            row from sm (Primary first), next to the text from xl (Behance, then Primary on the right). */}
+        <div
+          className={cn(
+            "flex",
+            live
+              ? "flex-col-reverse gap-2 sm:flex-row-reverse sm:justify-end sm:gap-3 xl:shrink-0 xl:flex-row xl:items-end"
+              : "flex-col lg:shrink-0 lg:items-end lg:justify-end",
+          )}
+        >
           {behance}
           {live}
         </div>
