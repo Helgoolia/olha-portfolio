@@ -291,7 +291,7 @@ function DesignSystem({ group }: { group: GalleryGroup }) {
             type="button"
             aria-expanded={showAll}
             onClick={() => setShowAll((v) => !v)}
-            className="flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {showAll ? "Show less" : `Show all ${all.length} tokens`}
             <ChevronDown className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", showAll && "rotate-180")} aria-hidden />
