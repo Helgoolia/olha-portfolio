@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { StatusCard } from "@/components/site/primitives";
+import { StatusCard, keepAI } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /*
@@ -119,7 +119,7 @@ function Skills({ className }: { className?: string }) {
       <ul className="pt-2">
         {SKILLS.map((s, i) => (
           <li key={s} className={cn("py-2 text-sm text-content-primary", i > 0 && "border-t border-line-subtle")}>
-            {s}
+            {keepAI(s)}
           </li>
         ))}
       </ul>

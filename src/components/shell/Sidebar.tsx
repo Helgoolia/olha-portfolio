@@ -1,3 +1,4 @@
+import { keepAI } from "@/components/site/primitives";
 import { useRef, useState, type ReactElement } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowLeftToLine, ArrowRightFromLine } from "lucide-react";
@@ -145,7 +146,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
                       <span className="flex w-8 justify-center text-content-secondary">
                         <Icon className="h-4 w-4" aria-hidden />
                       </span>
-                      <span className="text-sm text-content-primary">{label}</span>
+                      <span className="text-sm text-content-primary">{keepAI(label)}</span>
                     </>
                   )}
                 </NavLink>

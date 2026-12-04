@@ -10,11 +10,26 @@ export const Tag = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
+/**
+ * Keeps "AI" as is when the browser translates the page (Chrome turns it into "штучний інтелект",
+ * which makes nav items two lines long). Use for short UI labels, not for prose.
+ */
+export const keepAI = (text: string) =>
+  text.split(/\b(AI)\b/).map((part, i) =>
+    part === "AI" ? (
+      <span key={i} translate="no">
+        AI
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 export const TagList = ({ tags, className }: { tags: string[]; className?: string }) => (
   <ul className={cn("flex flex-wrap gap-2", className)}>
     {tags.map((t) => (
       <li key={t}>
-        <Tag>{t}</Tag>
+        <Tag>{keepAI(t)}</Tag>
       </li>
     ))}
   </ul>

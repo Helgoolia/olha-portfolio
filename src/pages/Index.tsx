@@ -6,7 +6,7 @@ import { projects, type Project } from "@/data/projects";
 import { DEFAULT_CASE, MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
 import { useCaseNavigation } from "@/components/shell/useCaseNavigation";
 import { CaseTile } from "@/components/shell/parts";
-import { OpenCaseLink, StatusCard, TagList } from "@/components/site/primitives";
+import { OpenCaseLink, StatusCard, TagList, keepAI } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /** Old one-page anchors now have their own pages (links to /#ai-workflow went out in cover letters). */
@@ -189,7 +189,7 @@ function MobileHome({ sharedCase, fallback }: { sharedCase: string | null; fallb
                 <span className="flex h-6 w-8 shrink-0 items-center justify-center">
                   <Icon className="h-5 w-5 text-content-secondary" aria-hidden />
                 </span>
-                {label}
+                {keepAI(label)}
               </NavLink>
             </li>
           ))}

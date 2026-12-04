@@ -1,3 +1,4 @@
+import { keepAI } from "@/components/site/primitives";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,7 @@ export const SocialLinks = ({ className }: { className?: string }) => (
         {...(l.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
         className="rounded-sm px-2 py-1.5 text-xs text-content-secondary transition-colors hover:bg-surface-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {l.label}
+        {keepAI(l.label)}
       </a>
     ))}
   </div>

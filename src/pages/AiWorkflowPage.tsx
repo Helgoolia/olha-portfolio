@@ -1,3 +1,4 @@
+import { keepAI } from "@/components/site/primitives";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -59,7 +60,7 @@ export default function AiWorkflowPage() {
         <BackHome />
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
           <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <h1 className="font-heading text-page text-content-primary">How I work with AI</h1>
+            <h1 className="font-heading text-page text-content-primary">{keepAI("How I work with AI")}</h1>
             <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
               AI is part of every stage of my process.
               <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
