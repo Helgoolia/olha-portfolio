@@ -57,7 +57,7 @@ function CaseHeader({ project }: { project: Project }) {
           same rule keeps Nava, My Daily and Book&Bite alike. */}
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <h1 className="font-heading text-page text-content-primary">{project.title}</h1>
+          <h1 translate="no" className="font-heading text-page text-content-primary">{project.title}</h1>
           <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">{project.description}</p>
           <TagList tags={project.tags} />
         </div>
@@ -323,7 +323,7 @@ function CaseCard({ id }: { id: string }) {
         />
       </span>
       <span className="flex flex-col px-3 py-2">
-        <span className="text-sm font-medium text-content-primary">{p.title}</span>
+        <span translate="no" className="text-sm font-medium text-content-primary">{p.title}</span>
         <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
       </span>
     </Link>

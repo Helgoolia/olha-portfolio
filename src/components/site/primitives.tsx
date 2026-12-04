@@ -80,7 +80,8 @@ export function StatusCard({ className }: { className?: string }) {
         Available for full-time
       </p>
       <p className="text-xs text-content-secondary">
-        Kyiv · <time>{now.time}</time> · {now.offset}
+        {/* Ticks every minute: kept away from page translators, which swap text nodes and break React updates */}
+        <span translate="no">Kyiv · <time>{now.time}</time> · {now.offset}</span>
       </p>
       <p className="border-t border-line-subtle pt-2 text-xs text-content-tertiary">Replies within 24h</p>
     </div>

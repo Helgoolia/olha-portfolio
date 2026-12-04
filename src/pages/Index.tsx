@@ -89,7 +89,7 @@ function DesktopHome({ project }: { project: Project }) {
 
         <div className="pointer-events-none absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
           <div className="pointer-events-auto flex min-w-0 flex-col gap-2">
-            <h2 className={cn("font-heading text-title", project.coverTitleDark ? "text-canvas" : "text-content-primary")}>
+            <h2 translate="no" className={cn("font-heading text-title", project.coverTitleDark ? "text-canvas" : "text-content-primary")}>
               <Link to={`/project/${project.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {project.title}
               </Link>
@@ -129,7 +129,7 @@ function CaseAccordion({
       >
         <CaseTile logo={logo} size={40} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-medium text-content-primary">{project.title}</span>
+          <span translate="no" className="text-sm font-medium text-content-primary">{project.title}</span>
           <span className="truncate text-xs text-content-tertiary">{subtitle}</span>
         </span>
         <ChevronDown
