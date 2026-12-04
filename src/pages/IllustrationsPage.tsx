@@ -159,7 +159,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
   const m = MONSTERS[index];
   const stop = (fn: () => void) => (e: MouseEvent) => { e.stopPropagation(); fn(); };
   const counter = (
-    <p className="text-xs text-content-tertiary" aria-live="polite">
+    <p translate="no" className="text-xs text-content-tertiary" aria-live="polite">
       <span className="sr-only">Character </span>
       {index + 1} / {MONSTERS.length}
     </p>

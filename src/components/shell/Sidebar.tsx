@@ -1,3 +1,4 @@
+import { keepAI } from "@/components/site/primitives";
 import { useRef, useState, type ReactElement } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowLeftToLine, ArrowRightFromLine } from "lucide-react";
@@ -24,7 +25,7 @@ const Tip = ({ title, hint }: { title: string; hint?: string }) => (
     sideOffset={8}
     className="flex flex-col gap-0.5 rounded-sm border-line bg-surface-raised px-3 py-2 shadow-none"
   >
-    <span className="text-sm font-medium text-content-primary">{title}</span>
+    <span className="text-sm font-medium text-content-primary">{keepAI(title)}</span>
     {hint && <span className="text-xs text-content-secondary">{hint}</span>}
   </TooltipContent>
   </TooltipPortal>
@@ -95,7 +96,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
         <Link to="/" className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Monogram />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate font-heading text-name text-content-primary">Olha Zadnieprian</span>
+            <span translate="no" className="truncate font-heading text-name text-content-primary">Olha Zadnieprian</span>
             <span className="text-xs text-content-secondary">Product Designer</span>
           </span>
         </Link>
@@ -123,8 +124,8 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
                     {active && <ActiveBar className="-left-2" />}
                     <CaseTile logo={c.logo} size={32} />
                     <span className="flex min-w-0 flex-col">
-                      <span className="text-sm font-medium text-content-primary">{titleOf(c.id)}</span>
-                      <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
+                      <span translate="no" className="text-sm font-medium text-content-primary">{titleOf(c.id)}</span>
+                      <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
                     </span>
                   </button>
                 </li>
@@ -145,7 +146,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
                       <span className="flex w-8 justify-center text-content-secondary">
                         <Icon className="h-4 w-4" aria-hidden />
                       </span>
-                      <span className="text-sm text-content-primary">{label}</span>
+                      <span className="text-sm text-content-primary">{keepAI(label)}</span>
                     </>
                   )}
                 </NavLink>

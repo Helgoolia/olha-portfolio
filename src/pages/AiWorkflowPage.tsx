@@ -1,3 +1,4 @@
+import { keepAI } from "@/components/site/primitives";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -29,7 +30,7 @@ const CARDS = [
     tools: "Claude Code · GitHub · Vercel",
     text: "The web version of My Daily is designed and built with Claude. Changes come as pull requests; I test each preview in the browser, then merge. The first version is live and in user testing.",
     // ?t=portfolio tags visits from this site in Clarity.
-    link: { label: "Open My Daily web", href: "https://my-daily-black.vercel.app/?t=portfolio" },
+    link: { label: "Try the web version", href: "https://my-daily-black.vercel.app/?t=portfolio" },
   },
 ];
 
@@ -59,7 +60,7 @@ export default function AiWorkflowPage() {
         <BackHome />
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
           <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <h1 className="font-heading text-page text-content-primary">How I work with AI</h1>
+            <h1 className="font-heading text-page text-content-primary">{keepAI("How I work with AI")}</h1>
             <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
               AI is part of every stage of my process.
               <br className="hidden md:inline" /> I{"\u00a0"}make the decisions, and AI speeds up the execution.
@@ -150,7 +151,7 @@ export default function AiWorkflowPage() {
               >
                 <div className="flex flex-col gap-1">
                   <h3 className="font-heading text-lead text-content-primary">{c.title}</h3>
-                  <p className="text-xs text-content-tertiary">{c.tools}</p>
+                  <p translate="no" className="text-xs text-content-tertiary">{c.tools}</p>
                 </div>
                 <p className="text-pretty text-sm text-content-secondary">{c.text}</p>
                 {c.link && (
@@ -158,9 +159,9 @@ export default function AiWorkflowPage() {
                     href={c.link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {c.link.label}
+                    {keepAI(c.link.label)}
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </a>
                 )}

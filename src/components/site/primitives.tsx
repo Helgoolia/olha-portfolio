@@ -10,11 +10,36 @@ export const Tag = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
+/**
+ * Keeps "AI" and product names as they are when the browser translates the page (Chrome turned
+ * "AI" into "штучний інтелект" and "My Daily" into "мій щоденний"). The space before the term goes
+ * inside the span: translators trim the space at the end of the translated text before it.
+ * Use for short UI labels, not for prose.
+ */
+const KEEP = /(\s?)\b(AI|My Daily|Book&Bite|Nava)\b/g;
+export const keepAI = (text: string) => {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(KEEP)) {
+    const i = m.index ?? 0;
+    if (i > last) out.push(text.slice(last, i));
+    out.push(
+      <span key={i} translate="no">
+        {m[1]}
+        {m[2]}
+      </span>,
+    );
+    last = i + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+};
+
 export const TagList = ({ tags, className }: { tags: string[]; className?: string }) => (
   <ul className={cn("flex flex-wrap gap-2", className)}>
     {tags.map((t) => (
       <li key={t}>
-        <Tag>{t}</Tag>
+        <Tag>{keepAI(t)}</Tag>
       </li>
     ))}
   </ul>
@@ -80,7 +105,8 @@ export function StatusCard({ className }: { className?: string }) {
         Available for full-time
       </p>
       <p className="text-xs text-content-secondary">
-        Kyiv · <time>{now.time}</time> · {now.offset}
+        {/* Ticks every minute: kept away from page translators, which swap text nodes and break React updates */}
+        <span translate="no">Kyiv · <time>{now.time}</time> · {now.offset}</span>
       </p>
       <p className="border-t border-line-subtle pt-2 text-xs text-content-tertiary">Replies within 24h</p>
     </div>

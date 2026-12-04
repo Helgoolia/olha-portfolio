@@ -62,7 +62,7 @@ function MobileTopBar() {
       <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Monogram />
         <span className="flex flex-col gap-0.5">
-          <span className="font-heading text-name text-content-primary">Olha Zadnieprian</span>
+          <span translate="no" className="font-heading text-name text-content-primary">Olha Zadnieprian</span>
           <span className="text-xs text-content-secondary">Product Designer</span>
         </span>
       </Link>

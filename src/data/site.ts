@@ -11,7 +11,7 @@ export const SOCIAL_LINKS = [
 
 /** Sidebar case list: project id → logo and one-line subtitle. Order = sidebar order; the first is the homepage default. */
 export const SIDEBAR_CASES = [
-  { id: "nava", logo: "/logos/nava.svg", subtitle: "Walking app · commercial" },
+  { id: "nava", logo: "/logos/nava.svg", subtitle: "Walking app · client project" },
   { id: "MyDaily", logo: "/logos/my-daily.svg", subtitle: "Time tracking · concept" },
   { id: "book-and-bite", logo: "/logos/book-and-bite.svg", subtitle: "Restaurant booking · concept" },
 ] as const;
@@ -24,5 +24,5 @@ export type MoreLink = { to: string; label: string; icon: LucideIcon };
 export const MORE_LINKS: MoreLink[] = [
   { to: "/ai-workflow", label: "How I work with AI", icon: Sparkles },
   { to: "/illustrations", label: "Illustrations", icon: Palette },
-  { to: "/about", label: "About", icon: User },
+  { to: "/about", label: "About me", icon: User },
 ];

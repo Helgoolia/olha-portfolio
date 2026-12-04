@@ -6,7 +6,7 @@ import { projects, type Project } from "@/data/projects";
 import { DEFAULT_CASE, MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
 import { useCaseNavigation } from "@/components/shell/useCaseNavigation";
 import { CaseTile } from "@/components/shell/parts";
-import { OpenCaseLink, StatusCard, TagList } from "@/components/site/primitives";
+import { OpenCaseLink, StatusCard, TagList, keepAI } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /** Old one-page anchors now have their own pages (links to /#ai-workflow went out in cover letters). */
@@ -89,7 +89,7 @@ function DesktopHome({ project }: { project: Project }) {
 
         <div className="pointer-events-none absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
           <div className="pointer-events-auto flex min-w-0 flex-col gap-2">
-            <h2 className={cn("font-heading text-title", project.coverTitleDark ? "text-canvas" : "text-content-primary")}>
+            <h2 translate="no" className={cn("font-heading text-title", project.coverTitleDark ? "text-canvas" : "text-content-primary")}>
               <Link to={`/project/${project.id}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {project.title}
               </Link>
@@ -129,8 +129,8 @@ function CaseAccordion({
       >
         <CaseTile logo={logo} size={40} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-medium text-content-primary">{project.title}</span>
-          <span className="truncate text-xs text-content-tertiary">{subtitle}</span>
+          <span translate="no" className="text-sm font-medium text-content-primary">{project.title}</span>
+          <span className="line-clamp-2 text-xs text-content-tertiary">{subtitle}</span>
         </span>
         <ChevronDown
           className={cn("h-4 w-4 shrink-0 text-content-tertiary transition-transform motion-reduce:transition-none", open && "rotate-180")}
@@ -189,7 +189,7 @@ function MobileHome({ sharedCase, fallback }: { sharedCase: string | null; fallb
                 <span className="flex h-6 w-8 shrink-0 items-center justify-center">
                   <Icon className="h-5 w-5 text-content-secondary" aria-hidden />
                 </span>
-                {label}
+                {keepAI(label)}
               </NavLink>
             </li>
           ))}
