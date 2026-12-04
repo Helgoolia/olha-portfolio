@@ -189,11 +189,13 @@
   .scrollbar-none::-webkit-scrollbar { display: none; }
 }
 
-/* Phones: the area past the page end (behind the browser's bottom bar, overscroll) shows the root
-   background. Without one it took the canvas colour, a strip under the footer. The mobile header and
-   footer use the sidebar colour, so the root uses it too; the page itself keeps the canvas (body). */
+/* Phones: around the page (behind the browser's bottom bar, overscroll, Safari's toolbar tint) browsers
+   use the root and body background. With the canvas colour that left a strip under the footer. The mobile
+   header and footer use the sidebar colour, so html and body do too; the page itself is painted by the
+   app shell (bg-canvas), so nothing inside changes. */
 @media (max-width: 1023px) {
-  html {
+  html,
+  body {
     background-color: hsl(var(--bg-sidebar));
   }
 }
