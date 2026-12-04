@@ -32,7 +32,8 @@ export const keepAI = (text: string) => {
     last = i + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
-  return out;
+  // One wrapper, so in a flex parent the parts stay one item (separate items got the flex gap between them)
+  return <span>{out}</span>;
 };
 
 export const TagList = ({ tags, className }: { tags: string[]; className?: string }) => (
