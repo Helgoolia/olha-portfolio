@@ -45,7 +45,7 @@ function Header({ className }: { className?: string }) {
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Home
       </Link>
-      <h1 className="font-heading text-page text-content-primary">About</h1>
+      <h1 className="font-heading text-page text-content-primary">About me</h1>
       <p className="max-w-[760px] text-pretty font-heading text-lead text-content-primary">
         Product designer in Kyiv, working remotely with cross-functional teams.
         <br className="hidden xl:inline" /> I start from the problem and its rules, then shape the flows and UI.
@@ -128,7 +128,7 @@ function Skills({ className }: { className?: string }) {
 }
 
 export default function AboutPage() {
-  useTitle("About");
+  useTitle("About me");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
