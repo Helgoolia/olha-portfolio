@@ -11,19 +11,29 @@ export const Tag = ({ children }: { children: ReactNode }) => (
 );
 
 /**
- * Keeps "AI" as is when the browser translates the page (Chrome turns it into "штучний інтелект",
- * which makes nav items two lines long). Use for short UI labels, not for prose.
+ * Keeps "AI" and product names as they are when the browser translates the page (Chrome turned
+ * "AI" into "штучний інтелект" and "My Daily" into "мій щоденний"). The space before the term goes
+ * inside the span: translators trim the space at the end of the translated text before it.
+ * Use for short UI labels, not for prose.
  */
-export const keepAI = (text: string) =>
-  text.split(/\b(AI)\b/).map((part, i) =>
-    part === "AI" ? (
+const KEEP = /(\s?)\b(AI|My Daily|Book&Bite|Nava)\b/g;
+export const keepAI = (text: string) => {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(KEEP)) {
+    const i = m.index ?? 0;
+    if (i > last) out.push(text.slice(last, i));
+    out.push(
       <span key={i} translate="no">
-        AI
-      </span>
-    ) : (
-      part
-    ),
-  );
+        {m[1]}
+        {m[2]}
+      </span>,
+    );
+    last = i + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+};
 
 export const TagList = ({ tags, className }: { tags: string[]; className?: string }) => (
   <ul className={cn("flex flex-wrap gap-2", className)}>

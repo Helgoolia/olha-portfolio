@@ -151,7 +151,7 @@ export default function AiWorkflowPage() {
               >
                 <div className="flex flex-col gap-1">
                   <h3 className="font-heading text-lead text-content-primary">{c.title}</h3>
-                  <p className="text-xs text-content-tertiary">{c.tools}</p>
+                  <p translate="no" className="text-xs text-content-tertiary">{c.tools}</p>
                 </div>
                 <p className="text-pretty text-sm text-content-secondary">{c.text}</p>
                 {c.link && (
@@ -161,7 +161,7 @@ export default function AiWorkflowPage() {
                     rel="noopener noreferrer"
                     className="inline-flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {c.link.label}
+                    {keepAI(c.link.label)}
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </a>
                 )}

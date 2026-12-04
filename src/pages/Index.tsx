@@ -130,7 +130,7 @@ function CaseAccordion({
         <CaseTile logo={logo} size={40} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span translate="no" className="text-sm font-medium text-content-primary">{project.title}</span>
-          <span className="truncate text-xs text-content-tertiary">{subtitle}</span>
+          <span className="line-clamp-2 text-xs text-content-tertiary">{subtitle}</span>
         </span>
         <ChevronDown
           className={cn("h-4 w-4 shrink-0 text-content-tertiary transition-transform motion-reduce:transition-none", open && "rotate-180")}

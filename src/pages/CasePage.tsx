@@ -324,7 +324,7 @@ function CaseCard({ id }: { id: string }) {
       </span>
       <span className="flex flex-col px-3 py-2">
         <span translate="no" className="text-sm font-medium text-content-primary">{p.title}</span>
-        <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
+        <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
       </span>
     </Link>
   );

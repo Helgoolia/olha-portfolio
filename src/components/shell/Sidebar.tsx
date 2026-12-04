@@ -25,7 +25,7 @@ const Tip = ({ title, hint }: { title: string; hint?: string }) => (
     sideOffset={8}
     className="flex flex-col gap-0.5 rounded-sm border-line bg-surface-raised px-3 py-2 shadow-none"
   >
-    <span className="text-sm font-medium text-content-primary">{title}</span>
+    <span className="text-sm font-medium text-content-primary">{keepAI(title)}</span>
     {hint && <span className="text-xs text-content-secondary">{hint}</span>}
   </TooltipContent>
   </TooltipPortal>
@@ -125,7 +125,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
                     <CaseTile logo={c.logo} size={32} />
                     <span className="flex min-w-0 flex-col">
                       <span translate="no" className="text-sm font-medium text-content-primary">{titleOf(c.id)}</span>
-                      <span className="truncate text-xs text-content-tertiary">{c.subtitle}</span>
+                      <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
                     </span>
                   </button>
                 </li>
