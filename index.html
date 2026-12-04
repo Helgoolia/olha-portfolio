@@ -7,6 +7,12 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0f1016" media="(min-width: 1024px)" />
     <meta name="theme-color" content="#13141b" media="(max-width: 1023px)" />
+    <!-- First paint already in the site colours, before the CSS file loads (no grey or black flash).
+         Same values as bg/canvas and, on phones, bg/sidebar (see the html/body rule in index.css). -->
+    <style>
+      html { background: #0f1016; }
+      @media (max-width: 1023px) { html { background: #13141b; } }
+    </style>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
