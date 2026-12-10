@@ -147,15 +147,6 @@
     );
   }
 
-  .card-hover {
-    @apply transition-all duration-300 ease-out;
-  }
-
-  .card-hover:hover {
-    transform: translateY(-4px);
-    border-color: hsl(var(--primary) / 0.5);
-    box-shadow: 0 8px 32px hsl(var(--primary) / 0.1);
-  }
 }
 
 /* Homepage cover: the wide art (2880×1200) is used when the cover box is at least 2:1 (below that the Book&Bite title would touch the edges),
