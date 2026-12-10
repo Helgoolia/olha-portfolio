@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GalleryGroup, Project } from "@/data/projects";
 import { projects } from "@/data/projects";
@@ -304,14 +304,15 @@ function DesignSystem({ group }: { group: GalleryGroup }) {
 
 /* ---------- More cases ---------- */
 
-/** Case card (Figma: Case card). Cover pinned to the top at 2:1, name and type below; the whole card is the link. */
+/** Case card (Figma: Case card). Cover pinned to the top at 2:1, name and type below; the whole card is the link.
+ * States: Default border/subtle, no fill · Hover border/default + arrow · Pressed surface/pressed + arrow · Focus ring + arrow. */
 function CaseCard({ id }: { id: string }) {
   const c = SIDEBAR_CASES.find((x) => x.id === id)!;
   const p = projects.find((x) => x.id === id)!;
   return (
     <Link
       to={`/project/${id}`}
-      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle bg-sidebar-bg transition-colors hover:bg-sidebar-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle transition-colors hover:border-line active:border-line-subtle active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="relative block aspect-[2/1] overflow-hidden">
         <img
@@ -322,9 +323,16 @@ function CaseCard({ id }: { id: string }) {
           className="absolute inset-x-0 top-0 h-auto w-full"
         />
       </span>
-      <span className="flex flex-col px-3 py-2">
-        <span translate="no" className="text-sm font-medium text-content-primary">{p.title}</span>
-        <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
+      <span className="flex items-center px-3 py-2">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span translate="no" className="text-sm font-medium text-content-primary">{p.title}</span>
+          <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
+        </span>
+        {/* Hint only (Figma: Footer > Icon/ArrowRight): shows on hover, keyboard focus and press. Space stays reserved, so the text never reflows. */}
+        <ArrowRight
+          aria-hidden
+          className="h-4 w-4 shrink-0 text-content-tertiary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"
+        />
       </span>
     </Link>
   );
