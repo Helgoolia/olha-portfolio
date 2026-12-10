@@ -305,14 +305,14 @@ function DesignSystem({ group }: { group: GalleryGroup }) {
 /* ---------- More cases ---------- */
 
 /** Case card (Figma: Case card). Cover pinned to the top at 2:1, name and type below; the whole card is the link.
- * States: Default border/subtle, no fill · Hover border/default + arrow · Pressed surface/pressed + arrow · Focus ring + arrow. */
+ * States: Default border/subtle, no fill · Hover border/default + arrow · Pressed state/pressed + arrow · Focus ring + arrow. */
 function CaseCard({ id }: { id: string }) {
   const c = SIDEBAR_CASES.find((x) => x.id === id)!;
   const p = projects.find((x) => x.id === id)!;
   return (
     <Link
       to={`/project/${id}`}
-      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle transition-colors hover:border-line active:border-line-subtle active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle transition-colors state-press hover:border-line active:border-line-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="relative block aspect-[2/1] overflow-hidden">
         <img

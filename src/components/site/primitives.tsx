@@ -53,11 +53,11 @@ export const primaryButton =
 /** Secondary M button (Figma: Button, Secondary): action next to the main one (Full case on Behance). */
 export const secondaryButton =
   // padding minus the 1px border, so it is 44px tall like Primary (Figma strokes inside)
-  "inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-[19px] py-[11px] text-button-m text-content-primary transition-colors hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-[19px] py-[11px] text-button-m text-content-primary transition-colors state-layer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 /** Button icon (Figma: Button icon, Size S, 32×32, icon 16). The ::after widens the tap area to 44. Needs an aria-label. */
 const iconButtonBase =
-  "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-content-secondary transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-content-secondary transition-colors after:absolute after:-inset-1.5 after:content-[''] state-layer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export const iconButtonSecondary = `${iconButtonBase} border border-line-subtle bg-surface-raised`;
 export const iconButtonGhost = iconButtonBase;
 

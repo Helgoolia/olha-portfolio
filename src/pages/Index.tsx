@@ -125,7 +125,7 @@ function CaseAccordion({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="-m-2 flex items-center gap-3 rounded-lg p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="state-press -m-2 flex items-center gap-3 rounded-lg p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <CaseTile logo={logo} size={40} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -184,7 +184,7 @@ function MobileHome({ sharedCase, fallback }: { sharedCase: string | null; fallb
             <li key={to}>
               <NavLink
                 to={to}
-                className="flex items-center gap-4 rounded-md py-2 pl-3 pr-2 text-sm text-content-primary transition-colors active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-4 rounded-md py-2 pl-3 pr-2 text-sm text-content-primary transition-colors state-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex h-6 w-8 shrink-0 items-center justify-center">
                   <Icon className="h-5 w-5 text-content-secondary" aria-hidden />

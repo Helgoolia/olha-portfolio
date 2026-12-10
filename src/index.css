@@ -36,9 +36,10 @@
     --bg-sidebar: var(--gray-925);
     --surface-default: var(--gray-900);
     --surface-raised: var(--gray-850);
-    --surface-hover: var(--gray-750);
-    --surface-pressed: var(--gray-800);
-    --sidebar-hover: var(--gray-850); /* sidebar rows: quieter than surface/hover so it doesn't read as the active tint */
+    --surface-hover: var(--gray-750); /* solid: scrollbar thumb hover and shadcn aliases only; UI states use state/* */
+    /* State overlays (Figma state/hover → gray/100-a5, state/pressed → gray/100-a3-5). Laid on top of the element's own fill, never instead of it: see .state-layer */
+    --state-hover: hsl(var(--gray-100) / 0.05);
+    --state-pressed: hsl(var(--gray-100) / 0.035);
     --border-default: var(--gray-750);
     --border-subtle: 232 17.4% 18%; /* gray/800-a50: #262836, used at 50% */
     --text-primary: var(--gray-100);
@@ -189,4 +190,15 @@
   body {
     background-color: hsl(var(--bg-sidebar));
   }
+}
+
+/* Gray interactive states as an overlay on top of whatever fill the element has (Figma: second fill state/hover or state/pressed).
+   background-image sits above background-color, so a Secondary button keeps surface/raised underneath.
+   Hover only on devices that really hover, so a tap on a phone doesn't leave a stuck hover. Active elements (violet) don't get these classes. */
+@layer utilities {
+  @media (hover: hover) {
+    .state-layer:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+  }
+  .state-layer:active,
+  .state-press:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
 }

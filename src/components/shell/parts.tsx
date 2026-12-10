@@ -32,7 +32,8 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTM
       type="button"
       className={cn(
         "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-content-secondary transition-colors",
-        "hover:bg-surface-hover hover:text-content-primary active:bg-surface-pressed",
+        "hover:text-content-primary",
+        !active && "state-layer",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active && "bg-brand-subtle text-content-primary",
         className,
@@ -53,7 +54,7 @@ export const CvButton = ({ className, arrow = true }: { className?: string; arro
     rel="noopener noreferrer"
     className={cn(
       "inline-flex h-8 items-center justify-center gap-1 rounded-sm border border-line-subtle bg-surface-raised px-3 text-button-s text-content-primary transition-colors",
-      "hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "state-layer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}
   >
@@ -70,7 +71,7 @@ export const SocialLinks = ({ className }: { className?: string }) => (
         key={l.label}
         href={l.href}
         {...(l.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-        className="rounded-sm px-2 py-1.5 text-xs text-content-secondary transition-colors hover:bg-surface-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-sm px-2 py-1.5 text-xs text-content-secondary transition-colors state-layer hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {keepAI(l.label)}
       </a>

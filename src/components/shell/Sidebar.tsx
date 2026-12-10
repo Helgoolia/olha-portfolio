@@ -12,9 +12,9 @@ import { useCaseNavigation } from "./useCaseNavigation";
 
 const titleOf = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
 
-/** Item states (Figma): Hover → sidebar/hover, Pressed → surface/pressed, Active → accent/subtle + bar. */
+/** Item states (Figma): Hover → state/hover, Pressed → state/pressed (overlays, see .state-layer), Active → accent/subtle + bar, no overlay. */
 const itemBase =
-  "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-sidebar-hover active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Collapsed rail only, for the 6 menu items. Figma: Tooltip (Lines=Two for cases, One for More) — surface/raised, border/default, radius sm, 8/12 padding. Opens to the right. */
 // Portal: the sticky sidebar is its own stacking context, so an in-place tooltip would slide under the content
@@ -119,7 +119,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
                     type="button"
                     onClick={() => openCase(c.id)}
                     aria-current={active ? "page" : undefined}
-                    className={cn(itemBase, active && "bg-brand-subtle hover:bg-brand-subtle")}
+                    className={cn(itemBase, active ? "bg-brand-subtle" : "state-layer")}
                   >
                     {active && <ActiveBar className="-left-2" />}
                     <CaseTile logo={c.logo} size={32} />
@@ -139,7 +139,7 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
           <ul className="flex flex-col gap-1">
             {MORE_LINKS.map(({ to, label, icon: Icon }) => (
               <li key={to}>
-                <NavLink to={to} className={({ isActive }) => cn(itemBase, isActive && "bg-brand-subtle hover:bg-brand-subtle")}>
+                <NavLink to={to} className={({ isActive }) => cn(itemBase, isActive ? "bg-brand-subtle" : "state-layer")}>
                   {({ isActive }) => (
                     <>
                       {isActive && <ActiveBar className="-left-2" />}
@@ -191,7 +191,7 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                     "relative flex h-10 w-10 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "border-line bg-brand-subtle"
-                      : "border-line-subtle bg-surface hover:bg-surface-hover active:bg-surface-pressed",
+                      : "border-line-subtle bg-surface state-layer",
                   )}
                 >
                   {active && <ActiveBar className="-left-3" />}
@@ -212,8 +212,8 @@ function Collapsed({ activeCase, openCase, onToggle }: NavProps & { onToggle: ()
                   to={to}
                   aria-label={label}
                   className={cn(
-                    "relative flex h-8 w-8 items-center justify-center rounded-sm text-content-secondary transition-colors hover:bg-sidebar-hover hover:text-content-primary active:bg-surface-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    active && "bg-brand-subtle text-brand-text hover:bg-brand-subtle hover:text-brand-text",
+                    "relative flex h-8 w-8 items-center justify-center rounded-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active ? "bg-brand-subtle text-brand-text hover:text-brand-text" : "state-layer",
                   )}
                 >
                   {active && <ActiveBar className="-left-4" />}

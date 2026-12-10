@@ -52,17 +52,15 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         "surface-elevated": "hsl(var(--surface-elevated))",
-        // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, bg-surface-hover, text-tertiary, text-accent-text…
+        // Redesign tokens (Figma "Tokens"): bg-canvas, bg-surface, text-tertiary, text-accent-text…
         canvas: "hsl(var(--bg-canvas) / <alpha-value>)",
         // Figma bg/overlay: lightbox / modal backdrop, gray/950 at 95% (used with a background blur)
         overlay: "hsl(var(--bg-canvas) / 0.95)",
         "sidebar-bg": "hsl(var(--bg-sidebar) / <alpha-value>)",
-        "sidebar-hover": "hsl(var(--sidebar-hover) / <alpha-value>)",
         surface: {
           DEFAULT: "hsl(var(--surface-default) / <alpha-value>)",
           raised: "hsl(var(--surface-raised) / <alpha-value>)",
           hover: "hsl(var(--surface-hover) / <alpha-value>)",
-          pressed: "hsl(var(--surface-pressed) / <alpha-value>)",
         },
         line: {
           DEFAULT: "hsl(var(--border-default) / <alpha-value>)",
