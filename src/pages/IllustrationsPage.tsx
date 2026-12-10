@@ -89,7 +89,7 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                 type="button"
                 onClick={(e) => onOpen(i, e.currentTarget)}
                 aria-label={`Open ${alt(i).toLowerCase()}`}
-                className="group relative h-full w-full overflow-hidden rounded-lg border border-line-subtle transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group relative h-full w-full overflow-hidden rounded-lg border border-line-subtle transition-colors state-press hover:border-line active:border-line-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <img
                   src={src(m.n).replace(/\.webp$/, "-800.webp")}
@@ -102,10 +102,10 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   alt=""
                   className="h-full w-full object-cover"
                 />
-                {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover/focus, desktop only. */}
+                {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover, keyboard focus and press, desktop only. Card states (Figma, 10 Dec): Default border/subtle, Hover border/default, Pressed state/pressed, no fill otherwise. */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-secondary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex"
+                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-tertiary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100 lg:flex"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </span>
