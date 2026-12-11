@@ -287,11 +287,13 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
                 className={cn(
-                  "w-full rounded-md px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex w-full items-center gap-3 rounded-md px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active === i ? "bg-brand-subtle" : "state-layer [&_.font-heading]:text-content-secondary",
                 )}
               >
-                <Pair row={row} />
+                <span className="min-w-0 flex-1"><Pair row={row} /></span>
+                {/* Figma: Case / Before-after item. The arrow on the active pair points at its screen. */}
+                <ArrowRight aria-hidden className={cn("h-4 w-4 shrink-0 text-content-tertiary transition-opacity duration-200", active === i ? "opacity-100" : "opacity-0")} />
               </button>
             </li>
           ))}
