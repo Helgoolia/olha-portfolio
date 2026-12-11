@@ -11,7 +11,10 @@ export const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"; // = --ease-out in ind
 export const ZOOM_IN_MS = 300;
 export const ZOOM_OUT_MS = 250;
 export const BACKDROP_IN_MS = 250;
-export const BACKDROP_OUT_MS = 200;
+export const BACKDROP_OUT_MS = 250;
+/** Closing fade of the backdrop and controls. With easeOutQuint a full-screen layer lost ~75% of its opacity in the
+ *  first frames and read as a cut on iPhone (11 Dec); a gentle in-out curve over the flight's 250 ms reads as a fade. */
+export const FADE_OUT_EASE = "cubic-bezier(0.33, 0, 0.67, 1)";
 export const STEP_MS = 150;
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -55,6 +58,17 @@ export function zoomTransform(n: number, cardImg: HTMLElement, lightboxImg: HTML
 export function isOnScreen(el: HTMLElement): boolean {
   const r = el.getBoundingClientRect();
   return r.bottom > 40 && r.top < window.innerHeight - 40 && r.right > 0 && r.left < window.innerWidth;
+}
+
+const cropUrl = (n: number) => `/monsters/monster-${n}-crop.webp`;
+const preloaded = new Set<number>();
+/** Mobile lightbox shows a crop that the grid never loads. Start loading it on touch (before the tap ends)
+ *  and for the neighbours once the lightbox is open, so the flight doesn't wait for the file. */
+export function preloadCrop(n: number) {
+  if (preloaded.has(n) || !window.matchMedia("(max-width: 1023px)").matches) return;
+  preloaded.add(n);
+  const im = new Image();
+  im.src = cropUrl(n);
 }
 
 export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

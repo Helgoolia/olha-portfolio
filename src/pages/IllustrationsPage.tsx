@@ -7,8 +7,8 @@ import { iconButtonGhost, iconButtonSecondary, secondaryButton } from "@/compone
 import { useTitle } from "@/hooks/useTitle";
 import { MONSTER_FIGURES } from "@/data/monsterFigures";
 import {
-  BACKDROP_IN_MS, BACKDROP_OUT_MS, EASE_OUT, STEP_MS, ZOOM_IN_MS, ZOOM_OUT_MS,
-  isOnScreen, prefersReducedMotion, zoomTransform,
+  BACKDROP_IN_MS, BACKDROP_OUT_MS, EASE_OUT, FADE_OUT_EASE, STEP_MS, ZOOM_IN_MS, ZOOM_OUT_MS,
+  isOnScreen, preloadCrop, prefersReducedMotion, zoomTransform,
 } from "@/lib/lightboxZoom";
 
 /*
@@ -96,6 +96,7 @@ function Bento({ onOpen, cardImgs, hiddenIndex }: { onOpen: (index: number, open
               <button
                 type="button"
                 onClick={(e) => onOpen(i, e.currentTarget)}
+                onPointerDown={() => preloadCrop(m.n)}
                 aria-label={`Open ${alt(i).toLowerCase()}`}
                 className="group relative h-full w-full overflow-hidden rounded-lg border border-line-subtle transition-colors state-press hover:border-line active:border-line-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -173,8 +174,26 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
   }, [m.n, hiRes]);
   const desktopSrc = hiRes[m.n] ? src(m.n) : cardImg(index)?.currentSrc || src(m.n);
 
-  const fade = (el: Element | null, from: number, to: number, ms: number) =>
-    el?.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: EASE_OUT, fill: "both" });
+  const fade = (el: Element | null, from: number, to: number, ms: number, easing = EASE_OUT) =>
+    el?.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing, fill: "both" });
+
+  // Neighbours' crops, so swiping (and closing on another character) doesn't wait for a file.
+  useEffect(() => {
+    const len = MONSTERS.length;
+    preloadCrop(MONSTERS[(index + 1) % len].n);
+    preloadCrop(MONSTERS[(index - 1 + len) % len].n);
+  }, [index]);
+
+  // iPhone: overflow hidden on body doesn't stop touch scrolling, so swipes in the lightbox scrolled the page
+  // behind it and the grid was elsewhere on close. Block the page's own panning while the lightbox is open
+  // (the swipe itself is read from touchstart/touchend).
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    const block = (e: globalThis.TouchEvent) => e.preventDefault();
+    el.addEventListener("touchmove", block, { passive: false });
+    return () => el.removeEventListener("touchmove", block);
+  }, []);
 
   // Scroll lock, once for the whole time the lightbox is open. Hiding the page scrollbar (10 px on Windows/Linux)
   // widened the grid, so the cards moved under the lightbox and jumped back on close; padding keeps the width.
@@ -225,8 +244,8 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
     closing.current = true;
     const img = imgRef.current, card = cardImg(index);
     const done = () => onClose(byKeyboard);
-    fade(backdropRef.current, 1, 0, BACKDROP_OUT_MS);
-    fade(chromeRef.current, 1, 0, BACKDROP_OUT_MS);
+    fade(backdropRef.current, 1, 0, BACKDROP_OUT_MS, FADE_OUT_EASE);
+    fade(chromeRef.current, 1, 0, BACKDROP_OUT_MS, FADE_OUT_EASE);
     if (!img) return done();
     const current = getComputedStyle(img).transform; // mid-flight if it is still opening
     img.getAnimations().forEach((a) => a.cancel());
@@ -310,7 +329,7 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
       aria-modal="true"
       aria-label="Ineffable Monsters"
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex outline-none items-center justify-center"
+      className="fixed inset-0 z-50 flex touch-none overscroll-contain outline-none items-center justify-center"
       onClick={() => requestClose(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
