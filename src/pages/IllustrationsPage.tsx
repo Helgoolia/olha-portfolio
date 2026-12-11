@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type TouchEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type MutableRefObject, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { iconButtonGhost, iconButtonSecondary, secondaryButton } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
+import { MONSTER_FIGURES } from "@/data/monsterFigures";
+import {
+  BACKDROP_IN_MS, BACKDROP_OUT_MS, EASE_OUT, STEP_MS, ZOOM_IN_MS, ZOOM_OUT_MS,
+  isOnScreen, prefersReducedMotion, zoomTransform,
+} from "@/lib/lightboxZoom";
 
 /*
  * Illustrations (Figma: More — Illustrations desktop / sidebar collapsed / mobile 390).
@@ -72,7 +77,10 @@ function Header() {
 
 /* ---------- Bento ---------- */
 
-function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) => void }) {
+type CardImgs = MutableRefObject<(HTMLImageElement | null)[]>;
+
+/** hiddenIndex: the card whose character is in the lightbox (it flies out of the card and back into it). */
+function Bento({ onOpen, cardImgs, hiddenIndex }: { onOpen: (index: number, opener: HTMLButtonElement) => void; cardImgs: CardImgs; hiddenIndex: number | null }) {
   return (
     // The wrapper is the size container, so cqw below is the grid's own width.
     <div className="[container-type:inline-size]">
@@ -92,6 +100,7 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                 className="group relative h-full w-full overflow-hidden rounded-lg border border-line-subtle transition-colors state-press hover:border-line active:border-line-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <img
+                  ref={(el) => { cardImgs.current[i] = el; }}
                   src={src(m.n).replace(/\.webp$/, "-800.webp")}
                   srcSet={`${src(m.n).replace(/\.webp$/, "-800.webp")} 800w, ${src(m.n)} 1600w`}
                   sizes={big ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 30vw, 50vw"}
@@ -100,7 +109,7 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   loading={i < 3 ? "eager" : "lazy"}
                   decoding="async"
                   alt=""
-                  className="h-full w-full object-cover"
+                  className={cn("h-full w-full object-cover", hiddenIndex === i && "invisible")}
                 />
                 {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover, keyboard focus and press, desktop only; grows from the center (.hint-reveal). Card states (Figma, 10 Dec): Default border/subtle, Hover border/default, Pressed state/pressed, no fill otherwise. */}
                 <span
@@ -128,14 +137,100 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
 /** byKeyboard: closed with Esc or Enter/Space on Close, so the card gets a visible focus ring back. */
 type CloseFn = (byKeyboard: boolean) => void;
 
-function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn; onStep: (d: 1 | -1) => void }) {
+/*
+ * Motion (Figma: Motion → Lightbox zoom): the character flies from its card to the centre (300 ms) while the backdrop
+ * and controls fade in (250 ms), and flies back into the card of the character shown at the moment (250 ms).
+ * If that card is off screen, it closes with a fade. Previous/Next: a 150 ms fade, no flight.
+ * Reduced motion: fades only.
+ */
+const isMobileLightbox = () => window.matchMedia("(max-width: 1023px)").matches;
+
+function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose: CloseFn; onStep: (d: 1 | -1) => void; cardImg: (i: number) => HTMLImageElement | null }) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const chromeRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const closing = useRef(false);
+  const firstIndex = useRef(index);
+  const m = MONSTERS[index];
+  const fig = MONSTER_FIGURES[m.n];
+
+  // Desktop: until the 1600 picture is decoded, show the card's own picture (same framing, already loaded),
+  // so the flight is never empty. Mobile uses the crop (<source>), which we wait for briefly instead.
+  const [hiRes, setHiRes] = useState<Record<number, true>>({});
+  useEffect(() => {
+    if (hiRes[m.n]) return;
+    let live = true;
+    const im = new Image();
+    im.src = src(m.n);
+    im.decode().then(() => live && setHiRes((h) => ({ ...h, [m.n]: true })), () => {});
+    return () => { live = false; };
+  }, [m.n, hiRes]);
+  const desktopSrc = hiRes[m.n] ? src(m.n) : cardImg(index)?.currentSrc || src(m.n);
+
+  const fade = (el: Element | null, from: number, to: number, ms: number) =>
+    el?.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: EASE_OUT, fill: "both" });
+
+  // Open: before the first paint, so the picture never flashes in the centre.
+  useLayoutEffect(() => {
+    const img = imgRef.current, card = cardImg(index);
+    fade(backdropRef.current, 0, 1, BACKDROP_IN_MS);
+    fade(chromeRef.current, 0, 1, BACKDROP_IN_MS);
+    if (!img) return;
+    if (prefersReducedMotion() || !card) { fade(img, 0, 1, BACKDROP_IN_MS); return; }
+    const mobile = isMobileLightbox();
+    const start = zoomTransform(m.n, card, img, mobile);
+    img.style.transformOrigin = "0 0";
+    img.style.transform = start;
+    const fly = () => {
+      if (closing.current) return;
+      img.style.transform = "";
+      img.style.visibility = "";
+      img.animate([{ transform: start }, { transform: "none" }], { duration: ZOOM_IN_MS, easing: EASE_OUT });
+    };
+    if (!mobile || img.complete) { fly(); return; }
+    img.style.visibility = "hidden";
+    Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 250))]).then(fly);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, on open
+  }, []);
+
+  // Previous/Next: a short fade of the new character.
+  useEffect(() => {
+    if (index === firstIndex.current) { firstIndex.current = -1; return; }
+    fade(imgRef.current, 0, 1, STEP_MS);
+  }, [index]);
+
+  const requestClose = useCallback<CloseFn>((byKeyboard) => {
+    if (closing.current) return;
+    closing.current = true;
+    const img = imgRef.current, card = cardImg(index);
+    const done = () => onClose(byKeyboard);
+    fade(backdropRef.current, 1, 0, BACKDROP_OUT_MS);
+    fade(chromeRef.current, 1, 0, BACKDROP_OUT_MS);
+    if (!img) return done();
+    const current = getComputedStyle(img).transform; // mid-flight if it is still opening
+    img.getAnimations().forEach((a) => a.cancel());
+    img.style.visibility = "";
+    img.style.transformOrigin = "0 0";
+    const from = current === "none" ? "none" : current;
+    let anim: Animation;
+    if (!prefersReducedMotion() && card && isOnScreen(card)) {
+      // Measure with no transform on the picture, then fly back.
+      img.style.transform = "";
+      const end = zoomTransform(MONSTERS[index].n, card, img, isMobileLightbox());
+      anim = img.animate([{ transform: from }, { transform: end }], { duration: ZOOM_OUT_MS, easing: EASE_OUT, fill: "forwards" });
+    } else {
+      anim = img.animate([{ opacity: 1, transform: from }, { opacity: 0, transform: "scale(0.96)" }], { duration: BACKDROP_OUT_MS, easing: EASE_OUT, fill: "forwards" });
+    }
+    anim.finished.then(done, done);
+  }, [cardImg, index, onClose]);
 
   useEffect(() => {
     // Focus the dialog itself: keys work at once, no ring on any button until Tab.
     dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose(true);
+      if (closing.current) return;
+      if (e.key === "Escape") requestClose(true);
       if (e.key === "ArrowRight") onStep(1);
       if (e.key === "ArrowLeft") onStep(-1);
       if (e.key === "Tab" && dialogRef.current) {
@@ -154,9 +249,8 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose, onStep]);
+  }, [requestClose, onStep]);
 
-  const m = MONSTERS[index];
   const stop = (fn: () => void) => (e: MouseEvent) => { e.stopPropagation(); fn(); };
   const counter = (
     <p translate="no" className="text-xs text-content-tertiary" aria-live="polite">
@@ -201,25 +295,34 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
       aria-modal="true"
       aria-label="Ineffable Monsters"
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 ease-out motion-reduce:animate-none"
-      onClick={() => onClose(false)}
+      className="fixed inset-0 z-50 flex outline-none items-center justify-center"
+      onClick={() => requestClose(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <button type="button" onClick={(e) => { e.stopPropagation(); onClose(e.detail === 0); }} aria-label="Close" className={cn(iconButtonGhost, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
-        <X className="h-4 w-4" aria-hidden />
-      </button>
+      {/* Backdrop on its own layer, so it can fade while the picture flies */}
+      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-overlay backdrop-blur-[32px]" />
 
-      {/* Below lg: a version cropped to the character, so it fills a narrow screen */}
-      <picture>
-        <source media="(max-width: 1023px)" srcSet={src(m.n).replace(/\.webp$/, "-crop.webp")} />
+      {/* Below lg: a version cropped to the character, so it fills a narrow screen.
+          width/height give the box its size before the file loads (the zoom measures it on open). */}
+      <picture className="relative">
+        <source media="(max-width: 1023px)" srcSet={src(m.n).replace(/\.webp$/, "-crop.webp")} width={fig.cropSize[0]} height={fig.cropSize[1]} />
         <img
-        src={src(m.n)}
+        ref={imgRef}
+        src={desktopSrc}
+        width={1600}
+        height={1200}
         alt={alt(index)}
-        className="max-h-[min(720px,calc(100vh-160px))] max-w-[calc(100vw-32px)] object-contain lg:max-h-[min(720px,80vh)] lg:max-w-[min(960px,calc(100vw-176px))]"
+        className="max-h-[min(720px,calc(100vh-160px))] max-w-[calc(100vw-32px)] object-contain will-change-transform lg:max-h-[min(720px,80vh)] lg:max-w-[min(960px,calc(100vw-176px))]"
         onClick={(e) => e.stopPropagation()}
         />
       </picture>
+
+      {/* Controls fade with the backdrop; clicks between them still reach the dialog and close it */}
+      <div ref={chromeRef} className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto">
+      <button type="button" onClick={(e) => { e.stopPropagation(); requestClose(e.detail === 0); }} aria-label="Close" className={cn(iconButtonGhost, "absolute right-4 top-4 lg:right-6 lg:top-6")}>
+        <X className="h-4 w-4" aria-hidden />
+      </button>
 
       {/* Desktop: arrows at the sides, counter bottom centre */}
       <div className="absolute left-6 top-1/2 hidden -translate-y-1/2 lg:block">{prevBtn}</div>
@@ -232,6 +335,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
         {counter}
         {nextBtn}
       </div>
+      </div>
     </div>,
     document.body,
   );
@@ -243,6 +347,8 @@ export default function IllustrationsPage() {
   useTitle("Illustrations");
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const cardImgs = useRef<(HTMLImageElement | null)[]>([]);
+  const cardImg = useCallback((i: number) => cardImgs.current[i] ?? null, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -263,8 +369,10 @@ export default function IllustrationsPage() {
           opener.current = el;
           setOpen(i);
         }}
+        cardImgs={cardImgs}
+        hiddenIndex={open}
       />
-      {open !== null && <Lightbox index={open} onClose={close} onStep={step} />}
+      {open !== null && <Lightbox index={open} onClose={close} onStep={step} cardImg={cardImg} />}
     </article>
   );
 }
