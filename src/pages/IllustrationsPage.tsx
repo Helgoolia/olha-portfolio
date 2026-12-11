@@ -323,6 +323,11 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
   // Rendered into <body>: the page wrapper's fade creates a stacking context,
   // and inside it the sticky mobile header covered the Close button.
   return createPortal(
+    <>
+    {/* Backdrop: its own fixed layer, empty, with a semi-transparent fill. iOS 26 Safari draws a fixed layer under
+        the status bar and the floating toolbar only on those conditions (WebKit bug 300965; fancyBox has the same
+        gaps). As a child of the dialog, or extended past it, the page showed through above and below. */}
+    <div ref={backdropRef} aria-hidden className="pointer-events-none fixed inset-0 z-50 bg-overlay backdrop-blur-[32px]" />
     <div
       ref={dialogRef}
       role="dialog"
@@ -334,9 +339,6 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Backdrop on its own layer, so it can fade while the picture flies. It reaches past the top and bottom of
-          the dialog: on iPhone the page shows through under the status bar and Safari's floating toolbar, outside the fixed layer. */}
-      <div ref={backdropRef} aria-hidden className="absolute inset-x-0 -top-[50vh] -bottom-[50vh] bg-overlay backdrop-blur-[32px]" />
 
       {/* Below lg: a version cropped to the character, so it fills a narrow screen.
           width/height give the box its size before the file loads (the zoom measures it on open). */}
@@ -371,7 +373,8 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
         {nextBtn}
       </div>
       </div>
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }
