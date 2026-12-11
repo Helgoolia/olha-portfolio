@@ -239,12 +239,15 @@ const Crop = ({ row, height, className }: { row: Row; height: number; className?
   </div>
 );
 
+/** Before is optional: Nava has what each screen replaced; the concept cases (My Daily, Book&Bite) have titles only. */
 const Pair = ({ row, big }: { row: Row; big?: boolean }) => (
   <span className="flex flex-col gap-1">
-    <span className="text-sm text-content-tertiary line-through">
-      <span className="sr-only">Before: </span>
-      {row.before}
-    </span>
+    {row.before && (
+      <span className="text-sm text-content-tertiary line-through">
+        <span className="sr-only">Before: </span>
+        {row.before}
+      </span>
+    )}
     <span className={cn("font-heading text-content-primary", big ? "text-title" : "text-lead")}>{row.after}</span>
   </span>
 );
@@ -505,7 +508,7 @@ export default function CasePage({ project }: { project: Project }) {
       <Overview project={project} />
       <KeyDecisions decisions={project.decisions} />
       {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
-      {screens && (screens.labels?.some((l) => l.before) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
+      {screens && (screens.labels?.some((l) => l.cropY !== undefined) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
       {tokens && <DesignSystem group={tokens} />}
       <MoreCases id={project.id} />
     </article>
