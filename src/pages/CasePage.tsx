@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -157,7 +157,7 @@ const BreakAfterColon = ({ text }: { text: string }) => {
 };
 
 /** Figma: Gallery / Phone screen. 4px bezel, screen ratio 786:1704, corners and island scale with the width. */
-const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
+const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px" }: { src: string; alt: string; sizes?: string }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
     <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
@@ -165,7 +165,7 @@ const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
         src={src}
         // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
         srcSet={`${src.replace(/\.webp$/, "-300.webp")} 300w, ${src.replace(/\.webp$/, "-480.webp")} 480w, ${src.replace(/\.webp$/, "-720.webp")} 720w`}
-        sizes="(min-width: 1024px) 243px, 198px"
+        sizes={sizes}
         alt={alt}
         loading="lazy"
         className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover"
@@ -208,6 +208,112 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/* ---------- Before → after (Figma: Case — Nava (desktop) · screens A+B) ---------- */
+
+/*
+ * Rows: Before (old tool, struck through) and Now (the new solution) on the left, a 300-high crop of the phone on the
+ * right (bg/sidebar, radius 16). Desktop with motion: the crops become ONE sticky panel that swaps the screen
+ * (crossfade) as each row passes the middle of the window; native scrolling, no scroll-jacking.
+ * Below lg and with reduced motion: static rows, each with its own crop, as in the Figma frame.
+ */
+const PHONE_H = 644; // Figma phone height for cropY
+
+type Row = { src: string; before: string; after: string; cropY: number };
+
+/** The phone inside a crop panel: 304 wide, centered, its top at cropY (as a share of its own height). */
+const Crop = ({ row, className }: { row: Row; className?: string }) => (
+  <div className={cn("relative h-[300px] overflow-hidden rounded-lg bg-sidebar-bg", className)}>
+    <div
+      className="absolute left-1/2 top-0 w-[304px]"
+      style={{ transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
+    >
+      <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
+    </div>
+  </div>
+);
+
+/** Now title: text/secondary as in Figma; in the sticky layout the active row turns text/primary. */
+function RowText({ row, active }: { row: Row; active: boolean }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="flex flex-col gap-1">
+        <span className="text-xs text-content-tertiary">Before</span>
+        <span className="text-base text-content-secondary line-through">{row.before}</span>
+      </p>
+      <p className="flex flex-col gap-1">
+        <span className="text-xs text-content-tertiary">Now</span>
+        <span className={cn("font-heading text-title text-content-secondary transition-colors duration-200", active && "lg:motion-safe:text-content-primary")}>
+          {row.after}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+function BeforeAfter({ group }: { group: GalleryGroup }) {
+  const rows: Row[] = group.images.map((src, i) => ({
+    src,
+    before: group.labels?.[i]?.before ?? "",
+    after: group.labels?.[i]?.after ?? "",
+    cropY: group.labels?.[i]?.cropY ?? 0,
+  }));
+  const [active, setActive] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+
+  // The row crossing the middle of the window is the active one (drives the sticky panel and the title color).
+  useEffect(() => {
+    const items = Array.from(list.current?.children ?? []);
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.i))),
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>
+        <BreakAfterColon text={group.caption ?? ""} />
+      </h2>
+      <div className="lg:motion-safe:grid lg:motion-safe:grid-cols-2 lg:motion-safe:gap-12">
+        <ul ref={list}>
+          {rows.map((row, i) => (
+            <li
+              key={row.src}
+              data-i={i}
+              className={cn(
+                "flex flex-col gap-4 border-t border-line-subtle py-6 first:border-t-0 first:pt-0",
+                // Static desktop rows (reduced motion): text left, crop right, 349 high as in Figma.
+                "lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:first:pt-6",
+                // Sticky: text only; the row is shorter than the crop rows, so the section reads faster.
+                "lg:motion-safe:flex lg:motion-safe:min-h-[240px] lg:motion-safe:items-stretch lg:motion-safe:justify-center",
+              )}
+            >
+              <RowText row={row} active={active === i} />
+              <Crop row={row} className="lg:motion-safe:hidden" />
+            </li>
+          ))}
+        </ul>
+        {/* One panel for all rows. Centered in the window, never closer than 32 to the top. */}
+        <div className="hidden lg:motion-safe:block">
+          <div className="sticky top-[max(32px,calc(50vh-150px))]">
+            <div className="relative h-[300px]">
+              {rows.map((row, i) => (
+                <Crop
+                  key={row.src}
+                  row={row}
+                  className={cn("absolute inset-0 transition-opacity duration-300", active === i ? "opacity-100" : "opacity-0")}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -386,7 +492,7 @@ export default function CasePage({ project }: { project: Project }) {
       <Overview project={project} />
       <KeyDecisions decisions={project.decisions} />
       {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
-      {screens && <KeyScreens group={screens} />}
+      {screens && (screens.labels?.some((l) => l.before) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
       {tokens && <DesignSystem group={tokens} />}
       <MoreCases id={project.id} />
     </article>

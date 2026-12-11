@@ -42,8 +42,10 @@ export interface GalleryGroup {
    * states — cards side by side, each sized by its real width (see `w`).
    */
   kind?: "phones" | "page" | "wide" | "states" | "tokens";
-  /** `phones` only: a two-line label under each phone — what it replaced (struck through) and what it is now. */
-  labels?: { before?: string; after: string }[];
+  /** `phones` only: a two-line label under each phone — what it replaced (struck through) and what it is now.
+   *  With `before`, the case shows the Before/Now rows (Figma: Case — Nava (desktop) · screens A+B); `cropY` is the
+   *  phone's top inside the 300-high crop panel, in Figma px of a 644-high phone (negative = scrolled up). */
+  labels?: { before?: string; after: string; cropY?: number }[];
   /** `tokens` only: design tokens shown as a native table. */
   tokens?: { hex: string; name: string; role: string }[];
   /** `tokens` only: product-specific tokens (second column). */
@@ -107,11 +109,11 @@ export const projects: Project[] = [
         caption: "Before → after: five tools, one app",
         images: [nv("09-1-phone"), nv("09-2-phone"), nv("09-3-phone"), nv("09-4-phone"), nv("09-5-phone")],
         labels: [
-          { before: "Screenshots to a curator", after: "Counted automatically" },
-          { before: "Audio bot", after: "Player inside the walk" },
-          { before: "Quest channel", after: "Quest calendar" },
-          { before: "Results posted in chat", after: "Live rating" },
-          { before: "Community chat", after: "Chats and feed" },
+          { before: "Screenshots to a curator", after: "Counted automatically", cropY: -376 },
+          { before: "Audio bot", after: "Player inside the walk", cropY: -376 },
+          { before: "Quest channel", after: "Quest calendar", cropY: -172 },
+          { before: "Results posted in chat", after: "Live rating", cropY: 40 },
+          { before: "Community chat", after: "Chats and feed", cropY: 40 },
         ],
       },
       { caption: "Onboarding", images: [nv("01-1-phone"), nv("01-2-phone"), nv("01-3-phone")] },
