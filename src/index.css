@@ -166,6 +166,7 @@
 
 /* Arrows. A parent with `group` (a card, a button) drives them.
    .arrow-reveal: hint that appears (Case card). Fades in and slides 4 px from the left; leaves faster (150) than it comes (200).
+   .hint-reveal: Expand hint, grows from the center (below).
    .arrow-nudge (→) / .arrow-nudge-ne (↗): an always-visible arrow moves toward where the link goes. Hover only on devices that hover.
    Reduced motion: no movement, the reveal stays a fade (durations are cut by the rule below). */
 @layer components {
@@ -177,13 +178,22 @@
   .group:focus-visible .arrow-reveal,
   .group:active .arrow-reveal { opacity: 1; transform: none; transition-duration: 200ms; }
   .arrow-nudge, .arrow-nudge-ne { transition: transform 200ms var(--ease-out); }
+  /* .hint-reveal: Expand hint (Illustration card) grows from its center, 0.75 → 1, with a fade. Same timing as the arrow reveal. */
+  .hint-reveal {
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+  .group:focus-visible .hint-reveal,
+  .group:active .hint-reveal { opacity: 1; transform: none; transition-duration: 200ms; }
   @media (hover: hover) {
     .group:hover .arrow-reveal { opacity: 1; transform: none; transition-duration: 200ms; }
     .group:hover .arrow-nudge { transform: translateX(3px); }
     .group:hover .arrow-nudge-ne { transform: translate(2px, -2px); }
+    .group:hover .hint-reveal { opacity: 1; transform: none; transition-duration: 200ms; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .arrow-reveal, .group .arrow-nudge, .group .arrow-nudge-ne { transform: none !important; }
+    .arrow-reveal, .hint-reveal, .group .arrow-nudge, .group .arrow-nudge-ne { transform: none !important; }
   }
 }
 
