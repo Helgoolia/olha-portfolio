@@ -176,6 +176,21 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
   const fade = (el: Element | null, from: number, to: number, ms: number) =>
     el?.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: EASE_OUT, fill: "both" });
 
+  // Scroll lock, once for the whole time the lightbox is open. Hiding the page scrollbar (10 px on Windows/Linux)
+  // widened the grid, so the cards moved under the lightbox and jumped back on close; padding keeps the width.
+  // Runs before the open effect below, so the flight starts from where the card really is.
+  useLayoutEffect(() => {
+    const body = document.body;
+    const prev = { overflow: body.style.overflow, paddingRight: body.style.paddingRight };
+    const bar = window.innerWidth - document.documentElement.clientWidth;
+    body.style.overflow = "hidden";
+    if (bar > 0) body.style.paddingRight = `${bar}px`;
+    return () => {
+      body.style.overflow = prev.overflow;
+      body.style.paddingRight = prev.paddingRight;
+    };
+  }, []);
+
   // Open: before the first paint, so the picture never flashes in the centre.
   useLayoutEffect(() => {
     const img = imgRef.current, card = cardImg(index);
@@ -248,12 +263,7 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
       }
     };
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [requestClose, onStep]);
 
   const stop = (fn: () => void) => (e: MouseEvent) => { e.stopPropagation(); fn(); };
