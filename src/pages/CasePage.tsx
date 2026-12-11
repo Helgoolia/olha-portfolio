@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -216,7 +216,7 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
 
 /*
  * Master-detail, like the homepage (11 Dec): on desktop a compact list of all five Before → Now pairs on the left
- * and one screen panel on the right. A click on a pair swaps the screen (crossfade). The whole story reads in one
+ * and one screen panel on the right. Hovering (or focusing, clicking) a pair swaps the screen (crossfade). The whole story reads in one
  * screen, and nothing is tied to scrolling.
  * Below lg: static rows, each pair with its own crop (Figma A+B rows).
  * Crop: phone 304 wide, centered; cropY = its top in Figma's 300-high panel, in px of a 644-high phone.
@@ -256,6 +256,16 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
     cropY: group.labels?.[i]?.cropY ?? 0,
   }));
   const [active, setActive] = useState(0);
+  // Hover swaps the screen (Olha, 11 Dec), with a short intent delay: moving the pointer across the list towards
+  // the panel must not flip through every pair on the way. The last pair stays shown when the pointer leaves.
+  // Focus and click swap at once (keyboard, touch).
+  const timer = useRef<number>();
+  const hoverTo = (i: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setActive(i), 120);
+  };
+  const cancel = () => window.clearTimeout(timer.current);
+  useEffect(() => cancel, []);
 
   return (
     <section className="flex flex-col gap-4">
@@ -272,6 +282,9 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
                 type="button"
                 aria-pressed={active === i}
                 aria-controls="before-after-panel"
+                onMouseEnter={() => hoverTo(i)}
+                onMouseLeave={cancel}
+                onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
                 className={cn(
                   "w-full rounded-md px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
