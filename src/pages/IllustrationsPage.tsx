@@ -100,7 +100,12 @@ function Bento({ onOpen, cardImgs, hiddenIndex }: { onOpen: (index: number, open
                 className="group relative h-full w-full overflow-hidden rounded-lg border border-line-subtle transition-colors state-press hover:border-line active:border-line-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <img
-                  ref={(el) => { cardImgs.current[i] = el; }}
+                  ref={(el) => {
+                    cardImgs.current[i] = el;
+                    // Already in the cache: show at once, no fade.
+                    if (el?.complete && el.naturalWidth) el.dataset.loaded = "";
+                  }}
+                  onLoad={(e) => { e.currentTarget.dataset.loaded = ""; }}
                   src={src(m.n).replace(/\.webp$/, "-800.webp")}
                   srcSet={`${src(m.n).replace(/\.webp$/, "-800.webp")} 800w, ${src(m.n)} 1600w`}
                   sizes={big ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 30vw, 50vw"}
@@ -109,7 +114,7 @@ function Bento({ onOpen, cardImgs, hiddenIndex }: { onOpen: (index: number, open
                   loading={i < 3 ? "eager" : "lazy"}
                   decoding="async"
                   alt=""
-                  className={cn("h-full w-full object-cover", hiddenIndex === i && "invisible")}
+                  className={cn("img-fade h-full w-full object-cover", hiddenIndex === i && "invisible")}
                 />
                 {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover, keyboard focus and press, desktop only; grows from the center (.hint-reveal). Card states (Figma, 10 Dec): Default border/subtle, Hover border/default, Pressed state/pressed, no fill otherwise. */}
                 <span
@@ -357,7 +362,8 @@ export default function IllustrationsPage() {
   // Focus goes back to the card that opened the lightbox; the ring shows only if the lightbox was closed from the keyboard.
   const close = useCallback((byKeyboard: boolean) => {
     setOpen(null);
-    opener.current?.focus({ focusVisible: byKeyboard } as FocusOptions);
+    // preventScroll: a tall card (2×2) is often partly off screen, and focusing it scrolled the page right after the flight.
+    opener.current?.focus({ preventScroll: true, focusVisible: byKeyboard } as FocusOptions);
   }, []);
   const step = useCallback((d: 1 | -1) => setOpen((i) => (i === null ? i : (i + d + MONSTERS.length) % MONSTERS.length)), []);
 

@@ -198,6 +198,12 @@
   }
 }
 
+/* Images that arrive after the page: each one fades in when its file has loaded, 300 ms, instead of popping in.
+   Not a stagger: the order is whatever the network gives. Cached images get data-loaded at once (no fade).
+   Reduced motion: the global rule below makes it instant. */
+.img-fade { opacity: 0; transition: opacity 300ms var(--ease-out); }
+.img-fade[data-loaded] { opacity: 1; }
+
 /* Page change: one quiet fade, no movement (unslop U20: one page-level fade, not per section) */
 @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
 .page-enter { animation: page-enter 200ms var(--ease-out) both; }
