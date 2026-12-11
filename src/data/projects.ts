@@ -44,7 +44,9 @@ export interface GalleryGroup {
   kind?: "phones" | "page" | "wide" | "states" | "tokens";
   /** `phones` only: a two-line label under each phone — what it replaced (struck through) and what it is now.
    *  With `before`, the case shows the Before/Now rows (Figma: Case — Nava (desktop) · screens A+B); `cropY` is the
-   *  phone's top inside the 300-high crop panel, in Figma px of a 644-high phone (negative = scrolled up). */
+   *  phone's top inside the 300-high crop panel, in Figma px of a 644-high phone (negative = scrolled up).
+   *  Rule from Figma "Before → after · screen positions" (11 Dec): the phone sits 32 from the panel's top (top part
+   *  matters) or 32 from its bottom (bottom part matters). */
   labels?: { before?: string; after: string; cropY?: number }[];
   /** `tokens` only: design tokens shown as a native table. */
   tokens?: { hex: string; name: string; role: string }[];
@@ -111,9 +113,9 @@ export const projects: Project[] = [
         labels: [
           { before: "Screenshots to a curator", after: "Counted automatically", cropY: -376 },
           { before: "Audio bot", after: "Player inside the walk", cropY: -376 },
-          { before: "Quest channel", after: "Quest calendar", cropY: -172 },
-          { before: "Results posted in chat", after: "Live rating", cropY: 40 },
-          { before: "Community chat", after: "Chats and feed", cropY: 40 },
+          { before: "Quest channel", after: "Quest calendar", cropY: -68 },
+          { before: "Results posted in chat", after: "Live rating", cropY: -68 },
+          { before: "Community chat", after: "Chats and feed", cropY: -68 },
         ],
       },
       { caption: "Onboarding", images: [nv("01-1-phone"), nv("01-2-phone"), nv("01-3-phone")] },
