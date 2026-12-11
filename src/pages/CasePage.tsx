@@ -223,7 +223,8 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
  */
 const PHONE_H = 644;
 const CROP_H = 300;
-const PANEL_H = 400; // desktop panel; the Figma 300 window is centered in it
+const PANEL_H = 400; // desktop panel
+const CROP_PANEL_SHIFT = 100; // Figma (screens list): the phone sits 100 lower in the 400 panel than in the 300 crop
 
 type Row = { src: string; before: string; after: string; cropY: number };
 
@@ -231,7 +232,7 @@ const Crop = ({ row, height, className }: { row: Row; height: number; className?
   <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
     <div
       className="absolute left-1/2 w-[304px]"
-      style={{ top: (height - CROP_H) / 2, transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
+      style={{ top: height > CROP_H ? CROP_PANEL_SHIFT : 0, transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
     >
       <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
     </div>
@@ -268,14 +269,16 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
   useEffect(() => cancel, []);
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 lg:gap-3">
       <h2 className={sectionTitle}>
         <BreakAfterColon text={group.caption ?? ""} />
       </h2>
 
-      {/* Desktop: list + one panel */}
-      <div className="hidden lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
-        <ul className="flex flex-col gap-1">
+      {/* Desktop: list + one panel (Figma: Case — Nava (desktop) · screens list). Title → list 12, list ↔ panel 32,
+          two equal columns, pairs 8 apart. Hover and active are one state (Olha, 11 Dec): title text/primary and a
+          1px accent/text-hover line on the left that grows from top to bottom. */}
+      <div className="hidden lg:grid lg:grid-cols-2 lg:items-center lg:gap-8">
+        <ul className="flex flex-col gap-2">
           {rows.map((row, i) => (
             <li key={row.src}>
               <button
@@ -287,13 +290,18 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-md px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active === i ? "bg-brand-subtle" : "state-layer [&_.font-heading]:text-content-secondary",
+                  "relative w-full px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active !== i && "[&_.font-heading]:text-content-secondary",
                 )}
               >
-                <span className="min-w-0 flex-1"><Pair row={row} /></span>
-                {/* Figma: Case / Before-after item. The arrow on the active pair points at its screen. */}
-                <ArrowRight aria-hidden className={cn("h-4 w-4 shrink-0 text-content-tertiary transition-opacity duration-200", active === i ? "opacity-100" : "opacity-0")} />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-y-0 left-0 w-px origin-top bg-brand-text-hover transition-transform duration-200 ease-out motion-reduce:transition-none",
+                    active === i ? "scale-y-100" : "scale-y-0",
+                  )}
+                />
+                <Pair row={row} />
               </button>
             </li>
           ))}
