@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -215,44 +215,38 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
 /* ---------- Before → after (Figma: Case — Nava (desktop) · screens A+B) ---------- */
 
 /*
- * Rows: Before (old tool, struck through) and Now (the new solution) on the left, a 300-high crop of the phone on the
- * right (bg/sidebar, radius 16). Desktop with motion: the crops become ONE sticky panel that swaps the screen
- * (crossfade) as each row passes the middle of the window; native scrolling, no scroll-jacking.
- * Below lg and with reduced motion: static rows, each with its own crop, as in the Figma frame.
+ * Master-detail, like the homepage (11 Dec): on desktop a compact list of all five Before → Now pairs on the left
+ * and one screen panel on the right. A click on a pair swaps the screen (crossfade). The whole story reads in one
+ * screen, and nothing is tied to scrolling.
+ * Below lg: static rows, each pair with its own crop (Figma A+B rows).
+ * Crop: phone 304 wide, centered; cropY = its top in Figma's 300-high panel, in px of a 644-high phone.
  */
-const PHONE_H = 644; // Figma phone height for cropY
+const PHONE_H = 644;
+const CROP_H = 300;
+const PANEL_H = 400; // desktop panel; the Figma 300 window is centered in it
 
 type Row = { src: string; before: string; after: string; cropY: number };
 
-/** The phone inside a crop panel: 304 wide, centered, its top at cropY (as a share of its own height). */
-const Crop = ({ row, className }: { row: Row; className?: string }) => (
-  <div className={cn("relative h-[300px] overflow-hidden rounded-lg bg-sidebar-bg", className)}>
+const Crop = ({ row, height, className }: { row: Row; height: number; className?: string }) => (
+  <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
     <div
-      className="absolute left-1/2 top-0 w-[304px]"
-      style={{ transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
+      className="absolute left-1/2 w-[304px]"
+      style={{ top: (height - CROP_H) / 2, transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
     >
       <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
     </div>
   </div>
 );
 
-/** Now title: text/secondary as in Figma; in the sticky layout the active row turns text/primary. */
-function RowText({ row, active }: { row: Row; active: boolean }) {
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="flex flex-col gap-1">
-        <span className="text-xs text-content-tertiary">Before</span>
-        <span className="text-base text-content-secondary line-through">{row.before}</span>
-      </p>
-      <p className="flex flex-col gap-1">
-        <span className="text-xs text-content-tertiary">Now</span>
-        <span className={cn("font-heading text-title text-content-secondary transition-colors duration-200", active && "lg:motion-safe:text-content-primary")}>
-          {row.after}
-        </span>
-      </p>
-    </div>
-  );
-}
+const Pair = ({ row, big }: { row: Row; big?: boolean }) => (
+  <span className="flex flex-col gap-1">
+    <span className="text-sm text-content-tertiary line-through">
+      <span className="sr-only">Before: </span>
+      {row.before}
+    </span>
+    <span className={cn("font-heading text-content-primary", big ? "text-title" : "text-lead")}>{row.after}</span>
+  </span>
+);
 
 function BeforeAfter({ group }: { group: GalleryGroup }) {
   const rows: Row[] = group.images.map((src, i) => ({
@@ -262,58 +256,54 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
     cropY: group.labels?.[i]?.cropY ?? 0,
   }));
   const [active, setActive] = useState(0);
-  const list = useRef<HTMLUListElement>(null);
-
-  // The row crossing the middle of the window is the active one (drives the sticky panel and the title color).
-  useEffect(() => {
-    const items = Array.from(list.current?.children ?? []);
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.i))),
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
 
   return (
     <section className="flex flex-col gap-4">
       <h2 className={sectionTitle}>
         <BreakAfterColon text={group.caption ?? ""} />
       </h2>
-      <div className="lg:motion-safe:grid lg:motion-safe:grid-cols-2 lg:motion-safe:gap-12">
-        <ul ref={list}>
+
+      {/* Desktop: list + one panel */}
+      <div className="hidden lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
+        <ul className="flex flex-col gap-1">
           {rows.map((row, i) => (
-            <li
-              key={row.src}
-              data-i={i}
-              className={cn(
-                "flex flex-col gap-4 border-t border-line-subtle py-6 first:border-t-0 first:pt-0",
-                // Static desktop rows (reduced motion): text left, crop right, 349 high as in Figma.
-                "lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:first:pt-6",
-                // Sticky: text only; the row is shorter than the crop rows, so the section reads faster.
-                "lg:motion-safe:flex lg:motion-safe:min-h-[240px] lg:motion-safe:items-stretch lg:motion-safe:justify-center",
-              )}
-            >
-              <RowText row={row} active={active === i} />
-              <Crop row={row} className="lg:motion-safe:hidden" />
+            <li key={row.src}>
+              <button
+                type="button"
+                aria-pressed={active === i}
+                aria-controls="before-after-panel"
+                onClick={() => setActive(i)}
+                className={cn(
+                  "w-full rounded-md px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active === i ? "bg-brand-subtle" : "state-layer [&_.font-heading]:text-content-secondary",
+                )}
+              >
+                <Pair row={row} />
+              </button>
             </li>
           ))}
         </ul>
-        {/* One panel for all rows. Centered in the window, never closer than 32 to the top. */}
-        <div className="hidden lg:motion-safe:block">
-          <div className="sticky top-[max(32px,calc(50vh-150px))]">
-            <div className="relative h-[300px]">
-              {rows.map((row, i) => (
-                <Crop
-                  key={row.src}
-                  row={row}
-                  className={cn("absolute inset-0 transition-opacity duration-300", active === i ? "opacity-100" : "opacity-0")}
-                />
-              ))}
-            </div>
-          </div>
+        <div id="before-after-panel" className="relative" style={{ height: PANEL_H }}>
+          {rows.map((row, i) => (
+            <Crop
+              key={row.src}
+              row={row}
+              height={PANEL_H}
+              className={cn("absolute inset-0 transition-opacity duration-300", active === i ? "opacity-100" : "pointer-events-none opacity-0")}
+            />
+          ))}
         </div>
       </div>
+
+      {/* Below lg: static rows */}
+      <ul className="flex flex-col lg:hidden">
+        {rows.map((row) => (
+          <li key={row.src} className="flex flex-col gap-4 border-t border-line-subtle py-6 first:border-t-0 first:pt-0">
+            <Pair row={row} big />
+            <Crop row={row} height={CROP_H} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
