@@ -334,8 +334,9 @@ function Lightbox({ index, onClose, onStep, cardImg }: { index: number; onClose:
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Backdrop on its own layer, so it can fade while the picture flies */}
-      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-overlay backdrop-blur-[32px]" />
+      {/* Backdrop on its own layer, so it can fade while the picture flies. It reaches past the bottom of the
+          dialog: on iPhone the page shows through under Safari's floating toolbar, below the fixed layer. */}
+      <div ref={backdropRef} aria-hidden className="absolute inset-x-0 top-0 -bottom-[50vh] bg-overlay backdrop-blur-[32px]" />
 
       {/* Below lg: a version cropped to the character, so it fills a narrow screen.
           width/height give the box its size before the file loads (the zoom measures it on open). */}
