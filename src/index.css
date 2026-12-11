@@ -161,9 +161,35 @@
   }
 }
 
+/* Motion tokens (11 Dec): easeOutQuint, quick start and a clean stop. Small UI (arrows, chevrons, fades) 150–200 ms. */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Arrows. A parent with `group` (a card, a button) drives them.
+   .arrow-reveal: hint that appears (Case card). Fades in and slides 4 px from the left; leaves faster (150) than it comes (200).
+   .arrow-nudge (→) / .arrow-nudge-ne (↗): an always-visible arrow moves toward where the link goes. Hover only on devices that hover.
+   Reduced motion: no movement, the reveal stays a fade (durations are cut by the rule below). */
+@layer components {
+  .arrow-reveal {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+  .group:focus-visible .arrow-reveal,
+  .group:active .arrow-reveal { opacity: 1; transform: none; transition-duration: 200ms; }
+  .arrow-nudge, .arrow-nudge-ne { transition: transform 200ms var(--ease-out); }
+  @media (hover: hover) {
+    .group:hover .arrow-reveal { opacity: 1; transform: none; transition-duration: 200ms; }
+    .group:hover .arrow-nudge { transform: translateX(3px); }
+    .group:hover .arrow-nudge-ne { transform: translate(2px, -2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrow-reveal, .group .arrow-nudge, .group .arrow-nudge-ne { transform: none !important; }
+  }
+}
+
 /* Page change: one quiet fade, no movement (unslop U20: one page-level fade, not per section) */
 @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
-.page-enter { animation: page-enter 200ms ease-out both; }
+.page-enter { animation: page-enter 200ms var(--ease-out) both; }
 
 /* Respect the OS setting everywhere: no animations or transitions beyond an instant change */
 @media (prefers-reduced-motion: reduce) {

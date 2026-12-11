@@ -85,7 +85,7 @@ export function Sidebar({ collapsed, canCollapse, onToggle }: Props) {
 }
 
 /** Content fades in after a collapse/expand swap. */
-const swapIn = "animate-in fade-in duration-200 motion-reduce:animate-none";
+const swapIn = "animate-in fade-in duration-200 ease-out motion-reduce:animate-none";
 
 type NavProps = { activeCase: string | null; openCase: (id: string) => void };
 

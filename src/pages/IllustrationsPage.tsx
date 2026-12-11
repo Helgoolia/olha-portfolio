@@ -62,7 +62,7 @@ function Header() {
         <div className="flex flex-col lg:shrink-0 lg:items-end">
           <a href={BEHANCE_URL} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
             View on Behance
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />
           </a>
         </div>
       </div>
@@ -201,7 +201,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
       aria-modal="true"
       aria-label="Ineffable Monsters"
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 motion-reduce:animate-none"
+      className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 ease-out motion-reduce:animate-none"
       onClick={() => onClose(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
