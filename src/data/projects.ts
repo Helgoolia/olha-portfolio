@@ -113,7 +113,7 @@ export const projects: Project[] = [
         labels: [
           { before: "Screenshots to a curator", after: "Counted automatically", cropY: -376 },
           { before: "Audio bot", after: "Player inside the walk", cropY: -376 },
-          { before: "Quest channel", after: "Quest calendar", cropY: -68 },
+          { before: "Quest channel", after: "Quest calendar", cropY: -139 },
           { before: "Results posted in chat", after: "Live rating", cropY: -68 },
           { before: "Community chat", after: "Chats and feed", cropY: -68 },
         ],

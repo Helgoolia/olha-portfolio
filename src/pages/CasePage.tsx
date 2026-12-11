@@ -269,13 +269,13 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
   useEffect(() => cancel, []);
 
   return (
-    <section className="flex flex-col gap-4 lg:gap-3">
+    <section className="flex flex-col gap-4">
       <h2 className={sectionTitle}>
         <BreakAfterColon text={group.caption ?? ""} />
       </h2>
 
-      {/* Desktop: list + one panel (Figma: Case — Nava (desktop) · screens list). Title → list 12, list ↔ panel 32,
-          two equal columns, pairs 8 apart. Hover and active are one state (Olha, 11 Dec): title text/primary and a
+      {/* Desktop: list + one panel (Figma: Case — Nava (desktop) · screens list). List ↔ panel 32,
+          two equal columns, pairs 8 apart (title → list 16, like every section). Hover and active are one state (Olha, 11 Dec): title text/primary and a
           1px accent/text-hover line on the left that grows from top to bottom. */}
       <div className="hidden lg:grid lg:grid-cols-2 lg:items-center lg:gap-8">
         <ul className="flex flex-col gap-2">
