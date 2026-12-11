@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -157,7 +157,7 @@ const BreakAfterColon = ({ text }: { text: string }) => {
 };
 
 /** Figma: Gallery / Phone screen. 4px bezel, screen ratio 786:1704, corners and island scale with the width. */
-const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
+const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px" }: { src: string; alt: string; sizes?: string }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
     <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
@@ -165,7 +165,7 @@ const PhoneScreen = ({ src, alt }: { src: string; alt: string }) => (
         src={src}
         // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
         srcSet={`${src.replace(/\.webp$/, "-300.webp")} 300w, ${src.replace(/\.webp$/, "-480.webp")} 480w, ${src.replace(/\.webp$/, "-720.webp")} 720w`}
-        sizes="(min-width: 1024px) 243px, 198px"
+        sizes={sizes}
         alt={alt}
         loading="lazy"
         className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover"
@@ -205,6 +205,125 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
               <PhoneScreen src={src} alt={label?.after ?? ""} />
               {label && <ScreenLabel before={label.before} after={label.after} />}
             </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Before → after (Figma: Case — Nava (desktop) · screens A+B) ---------- */
+
+/*
+ * Master-detail, like the homepage (11 Dec): on desktop a compact list of all five Before → Now pairs on the left
+ * and one screen panel on the right. Hovering (or focusing, clicking) a pair swaps the screen (crossfade). The whole story reads in one
+ * screen, and nothing is tied to scrolling.
+ * Below lg: static rows, each pair with its own crop (Figma A+B rows).
+ * Crop: phone 304 wide, centered; cropY = its top in Figma's 300-high panel, in px of a 644-high phone.
+ */
+const PHONE_H = 644;
+const CROP_H = 300;
+const PANEL_H = 400; // desktop panel
+const CROP_PANEL_SHIFT = 100; // Figma (screens list): the phone sits 100 lower in the 400 panel than in the 300 crop
+
+type Row = { src: string; before: string; after: string; cropY: number };
+
+const Crop = ({ row, height, className }: { row: Row; height: number; className?: string }) => (
+  <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
+    <div
+      className="absolute left-1/2 w-[304px]"
+      style={{ top: height > CROP_H ? CROP_PANEL_SHIFT : 0, transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
+    >
+      <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
+    </div>
+  </div>
+);
+
+const Pair = ({ row, big }: { row: Row; big?: boolean }) => (
+  <span className="flex flex-col gap-1">
+    <span className="text-sm text-content-tertiary line-through">
+      <span className="sr-only">Before: </span>
+      {row.before}
+    </span>
+    <span className={cn("font-heading text-content-primary", big ? "text-title" : "text-lead")}>{row.after}</span>
+  </span>
+);
+
+function BeforeAfter({ group }: { group: GalleryGroup }) {
+  const rows: Row[] = group.images.map((src, i) => ({
+    src,
+    before: group.labels?.[i]?.before ?? "",
+    after: group.labels?.[i]?.after ?? "",
+    cropY: group.labels?.[i]?.cropY ?? 0,
+  }));
+  const [active, setActive] = useState(0);
+  // Hover swaps the screen (Olha, 11 Dec), with a short intent delay: moving the pointer across the list towards
+  // the panel must not flip through every pair on the way. The last pair stays shown when the pointer leaves.
+  // Focus and click swap at once (keyboard, touch).
+  const timer = useRef<number>();
+  const hoverTo = (i: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setActive(i), 120);
+  };
+  const cancel = () => window.clearTimeout(timer.current);
+  useEffect(() => cancel, []);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>
+        <BreakAfterColon text={group.caption ?? ""} />
+      </h2>
+
+      {/* Desktop: list + one panel (Figma: Case — Nava (desktop) · screens list). List ↔ panel 32,
+          two equal columns, pairs 8 apart (title → list 16, like every section). Hover and active are one state (Olha, 11 Dec): title text/primary and a
+          1px accent/text-hover line on the left that grows from top to bottom. */}
+      <div className="hidden lg:grid lg:grid-cols-2 lg:items-center lg:gap-8">
+        <ul className="flex flex-col gap-2">
+          {rows.map((row, i) => (
+            <li key={row.src}>
+              <button
+                type="button"
+                aria-pressed={active === i}
+                aria-controls="before-after-panel"
+                onMouseEnter={() => hoverTo(i)}
+                onMouseLeave={cancel}
+                onFocus={() => setActive(i)}
+                onClick={() => setActive(i)}
+                className={cn(
+                  "relative w-full px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active !== i && "[&_.font-heading]:text-content-secondary",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-y-0 left-0 w-px origin-top bg-brand-text-hover transition-transform duration-200 ease-out motion-reduce:transition-none",
+                    active === i ? "scale-y-100" : "scale-y-0",
+                  )}
+                />
+                <Pair row={row} />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div id="before-after-panel" className="relative" style={{ height: PANEL_H }}>
+          {rows.map((row, i) => (
+            <Crop
+              key={row.src}
+              row={row}
+              height={PANEL_H}
+              className={cn("absolute inset-0 transition-opacity duration-300", active === i ? "opacity-100" : "pointer-events-none opacity-0")}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Below lg: static rows */}
+      <ul className="flex flex-col lg:hidden">
+        {rows.map((row) => (
+          <li key={row.src} className="flex flex-col gap-4 border-t border-line-subtle py-6 first:border-t-0 first:pt-0">
+            <Pair row={row} big />
+            <Crop row={row} height={CROP_H} />
           </li>
         ))}
       </ul>
@@ -386,7 +505,7 @@ export default function CasePage({ project }: { project: Project }) {
       <Overview project={project} />
       <KeyDecisions decisions={project.decisions} />
       {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
-      {screens && <KeyScreens group={screens} />}
+      {screens && (screens.labels?.some((l) => l.before) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
       {tokens && <DesignSystem group={tokens} />}
       <MoreCases id={project.id} />
     </article>
