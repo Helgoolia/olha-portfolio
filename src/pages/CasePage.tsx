@@ -28,7 +28,7 @@ function CaseHeader({ project }: { project: Project }) {
   const behance = project.behance && (
     <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full sm:w-auto")}>
       Full case on Behance
-      <ArrowUpRight className="h-4 w-4" aria-hidden />
+      <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />
     </a>
   );
   // Live product is the main action when it exists (Primary). Desktop: Behance, then Primary on the right;
@@ -36,7 +36,7 @@ function CaseHeader({ project }: { project: Project }) {
   const live = project.liveUrl && (
     <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={cn(primaryButton, "w-full sm:w-auto")}>
       Try the web version
-      <ArrowUpRight className="h-4 w-4" aria-hidden />
+      <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />
     </a>
   );
 
@@ -328,10 +328,10 @@ function CaseCard({ id }: { id: string }) {
           <span translate="no" className="text-sm font-medium text-content-primary">{p.title}</span>
           <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
         </span>
-        {/* Hint only (Figma: Footer > Icon/ArrowRight): shows on hover, keyboard focus and press. Space stays reserved, so the text never reflows. */}
+        {/* Hint only (Figma: Footer > Icon/ArrowRight): shows on hover, keyboard focus and press, sliding in from the left (.arrow-reveal). Space stays reserved, so the text never reflows. */}
         <ArrowRight
           aria-hidden
-          className="h-4 w-4 shrink-0 text-content-tertiary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"
+          className="arrow-reveal h-4 w-4 shrink-0 text-content-tertiary"
         />
       </span>
     </Link>

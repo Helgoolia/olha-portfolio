@@ -53,13 +53,13 @@ export const CvButton = ({ className, arrow = true }: { className?: string; arro
     target="_blank"
     rel="noopener noreferrer"
     className={cn(
-      "inline-flex h-8 items-center justify-center gap-1 rounded-sm border border-line-subtle bg-surface-raised px-3 text-button-s text-content-primary transition-colors",
+      "group inline-flex h-8 items-center justify-center gap-1 rounded-sm border border-line-subtle bg-surface-raised px-3 text-button-s text-content-primary transition-colors",
       "state-layer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       className,
     )}
   >
     CV
-    {arrow && <ArrowUpRight className="h-4 w-4" aria-hidden />}
+    {arrow && <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />}
   </a>
 );
 

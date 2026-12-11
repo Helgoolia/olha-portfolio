@@ -48,12 +48,12 @@ export const TagList = ({ tags, className }: { tags: string[]; className?: strin
 
 /** Primary M button (Figma: Button, Primary). Icon colour follows the label. */
 export const primaryButton =
-  "inline-flex items-center justify-center gap-1 rounded-md bg-brand px-5 py-3 text-button-m text-content-primary transition-colors hover:bg-brand-hover active:bg-brand-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "group inline-flex items-center justify-center gap-1 rounded-md bg-brand px-5 py-3 text-button-m text-content-primary transition-colors hover:bg-brand-hover active:bg-brand-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 /** Secondary M button (Figma: Button, Secondary): action next to the main one (Full case on Behance). */
 export const secondaryButton =
   // padding minus the 1px border, so it is 44px tall like Primary (Figma strokes inside)
-  "inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-[19px] py-[11px] text-button-m text-content-primary transition-colors state-layer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "group inline-flex items-center justify-center gap-1 rounded-md border border-line-subtle bg-surface-raised px-[19px] py-[11px] text-button-m text-content-primary transition-colors state-layer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 /** Button icon (Figma: Button icon, Size S, 32×32, icon 16). The ::after widens the tap area to 44. Needs an aria-label. */
 const iconButtonBase =
@@ -64,7 +64,7 @@ export const iconButtonGhost = iconButtonBase;
 export const OpenCaseLink = ({ id, className }: { id: string; className?: string }) => (
   <Link to={`/project/${id}`} className={cn(primaryButton, className)}>
     Open case
-    <ArrowRight className="h-4 w-4" aria-hidden />
+    <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden />
   </Link>
 );
 

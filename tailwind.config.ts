@@ -111,6 +111,12 @@ export default {
         "logo": ["13px", { lineHeight: "16px", fontWeight: "700" }],          // Label/Logo (Space Grotesk)
         // Body/Large = text-base (16/24), Body/Default = text-sm (14/20), Body/Small = text-xs (12/16): Tailwind defaults
       },
+      // Motion (11 Dec): one easing for the whole site, easeOutQuint. `transition-*` without an ease class uses it,
+      // and so do tailwindcss-animate's animate-in/out (they read this scale). The sidebar width keeps its own ease-in-out (Figma Smart animate).
+      transitionTimingFunction: {
+        DEFAULT: "var(--ease-out)",
+        out: "var(--ease-out)",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -126,9 +132,9 @@ export default {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.6s ease-out forwards",
+        "accordion-down": "accordion-down 0.2s var(--ease-out)",
+        "accordion-up": "accordion-up 0.2s var(--ease-out)",
+        "fade-in": "fade-in 0.6s var(--ease-out) forwards",
       },
     },
   },

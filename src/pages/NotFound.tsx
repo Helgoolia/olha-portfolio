@@ -21,7 +21,7 @@ const NotFound = () => {
         <div className="flex flex-col lg:shrink-0 lg:items-end">
           <Link to="/" className={cn(secondaryButton, "w-full lg:w-auto")}>
             Go to Home
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden />
           </Link>
         </div>
       </header>

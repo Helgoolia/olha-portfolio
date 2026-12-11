@@ -62,7 +62,7 @@ function Header() {
         <div className="flex flex-col lg:shrink-0 lg:items-end">
           <a href={BEHANCE_URL} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full lg:w-auto")}>
             View on Behance
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />
           </a>
         </div>
       </div>
@@ -102,12 +102,12 @@ function Bento({ onOpen }: { onOpen: (index: number, opener: HTMLButtonElement) 
                   alt=""
                   className="h-full w-full object-cover"
                 />
-                {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover, keyboard focus and press, desktop only. Card states (Figma, 10 Dec): Default border/subtle, Hover border/default, Pressed state/pressed, no fill otherwise. */}
+                {/* Expand hint (Figma: Expand hint): an icon, not a button; the whole card is the target. Shown on card hover, keyboard focus and press, desktop only; grows from the center (.hint-reveal). Card states (Figma, 10 Dec): Default border/subtle, Hover border/default, Pressed state/pressed, no fill otherwise. */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-tertiary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100 lg:flex"
+                  className="pointer-events-none absolute right-3 top-3 hidden h-8 w-8 items-center justify-center text-content-tertiary lg:flex"
                 >
-                  <Maximize2 className="h-4 w-4" />
+                  <Maximize2 className="hint-reveal h-4 w-4" />
                 </span>
               </button>
             </li>
@@ -201,7 +201,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: CloseFn;
       aria-modal="true"
       aria-label="Ineffable Monsters"
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 motion-reduce:animate-none"
+      className="fixed inset-0 z-50 flex outline-none items-center justify-center bg-overlay backdrop-blur-[32px] animate-in fade-in duration-150 ease-out motion-reduce:animate-none"
       onClick={() => onClose(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
