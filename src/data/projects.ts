@@ -1,3 +1,6 @@
+/** Where the phone sits in the key-screens panel (see GalleryGroup.labels). */
+export type CropAnchor = "top" | "bottom" | number;
+
 export interface Project {
   id: string;
   title: string;
@@ -43,11 +46,10 @@ export interface GalleryGroup {
    */
   kind?: "phones" | "page" | "wide" | "states" | "tokens";
   /** `phones` only: a two-line label under each phone — what it replaced (struck through) and what it is now.
-   *  With `before`, the case shows the Before/Now rows (Figma: Case — Nava (desktop) · screens A+B); `cropY` is the
-   *  phone's top inside the 300-high crop panel, in Figma px of a 644-high phone (negative = scrolled up).
-   *  Rule from Figma "Before → after · screen positions" (11 Dec): the phone sits 32 from the panel's top (top part
-   *  matters) or 32 from its bottom (bottom part matters). */
-  labels?: { before?: string; after: string; cropY?: number }[];
+   *  With `crop`, the case shows the list + panel layout (BeforeAfter in CasePage.tsx); `before` adds the struck-through
+   *  line (Nava). `crop` places the phone in the panel: "top" / "bottom" = 32 from that edge, a number = the point of the
+   *  phone (0 top … 1 bottom) that sits in the panel's middle. */
+  labels?: { before?: string; after: string; crop?: CropAnchor }[];
   /** `tokens` only: design tokens shown as a native table. */
   tokens?: { hex: string; name: string; role: string }[];
   /** `tokens` only: product-specific tokens (second column). */
@@ -111,11 +113,11 @@ export const projects: Project[] = [
         caption: "Before → after: five tools, one app",
         images: [nv("09-1-phone"), nv("09-2-phone"), nv("09-3-phone"), nv("09-4-phone"), nv("09-5-phone")],
         labels: [
-          { before: "Screenshots to a curator", after: "Counted automatically", cropY: -376 },
-          { before: "Audio bot", after: "Player inside the walk", cropY: -376 },
-          { before: "Quest channel", after: "Quest calendar", cropY: -139 },
-          { before: "Results posted in chat", after: "Live rating", cropY: -68 },
-          { before: "Community chat", after: "Chats and feed", cropY: -68 },
+          { before: "Screenshots to a curator", after: "Counted automatically", crop: "bottom" },
+          { before: "Audio bot", after: "Player inside the walk", crop: "bottom" },
+          { before: "Quest channel", after: "Quest calendar", crop: 0.371 },
+          { before: "Results posted in chat", after: "Live rating", crop: "top" },
+          { before: "Community chat", after: "Chats and feed", crop: "top" },
         ],
       },
       { caption: "Onboarding", images: [nv("01-1-phone"), nv("01-2-phone"), nv("01-3-phone")] },
@@ -183,11 +185,11 @@ export const projects: Project[] = [
         caption: "Key screens",
         images: [md("02-3-phone"), md("08-3-phone"), md("09-phone"), md("11-3-phone"), md("06-phone")],
         labels: [
-          { after: "AI suggests subtasks", cropY: -376 },
-          { after: "Play first, name it later", cropY: -68 },
-          { after: "Assign, create a task or clear", cropY: -376 },
-          { after: "Reassign time from History", cropY: -376 },
-          { after: "Time log by day, as a PDF", cropY: -68 },
+          { after: "AI suggests subtasks", crop: "bottom" },
+          { after: "Play first, name it later", crop: "top" },
+          { after: "Assign, create a task or clear", crop: "bottom" },
+          { after: "Reassign time from History", crop: "bottom" },
+          { after: "Time log by day, as a PDF", crop: "top" },
         ],
       },
       { caption: "Profile & visit card", images: [md("01-1-phone"), md("01-2-phone"), md("01-3-phone")] },
@@ -231,11 +233,11 @@ export const projects: Project[] = [
         caption: "Key screens",
         images: [bb("04-1-phone"), bb("05-2-phone"), bb("05-3-phone"), bb("06-1-phone"), bb("06-3-phone")],
         labels: [
-          { after: "Filters as chips on the list", cropY: -68 },
-          { after: "Pick a hall on the layout", cropY: -68 },
-          { after: "Choose a table", cropY: -220 },
-          { after: "Editable summary", cropY: -68 },
-          { after: "Track or cancel in My Places", cropY: -250 },
+          { after: "Filters as chips on the list", crop: "top" },
+          { after: "Pick a hall on the layout", crop: "top" },
+          { after: "Choose a table", crop: 0.497 },
+          { after: "Editable summary", crop: "top" },
+          { after: "Track or cancel in My Places", crop: 0.543 },
         ],
       },
       { caption: "Home, location & guests", images: [bb("01-1-phone"), bb("01-2-phone"), bb("01-3-phone")] },
