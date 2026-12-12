@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { GalleryGroup, Project } from "@/data/projects";
+import type { CropAnchor, GalleryGroup, Project } from "@/data/projects";
 import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
 import { TagList, primaryButton, secondaryButton } from "@/components/site/primitives";
@@ -219,27 +219,33 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
  * and one screen panel on the right. Hovering (or focusing, clicking) a pair swaps the screen (crossfade). The whole story reads in one
  * screen, and nothing is tied to scrolling.
  * Below lg: static rows, each pair with its own crop (Figma A+B rows).
- * Crop: phone 304 wide, centered; cropY = its top in Figma's 300-high panel, in px of a 644-high phone.
+ * Crop (12 Dec): the phone (304 wide, narrower on tiny screens) is placed by an anchor, so the same rule works in the
+ * 400 desktop panel and the 300 mobile crop: "top" = 32 from the panel's top, "bottom" = 32 from its bottom, a number =
+ * that point of the phone (0 top … 1 bottom) sits in the panel's middle. Figma: "<case> · screen positions" blocks.
  */
-const PHONE_H = 644;
-const CROP_H = 300;
+const CROP_H = 300; // below lg
 const PANEL_H = 400; // desktop panel
-const CROP_PANEL_SHIFT = 100; // Figma (screens list): the phone sits 100 lower in the 400 panel than in the 300 crop
+const EDGE = 32;
 
-type Row = { src: string; before: string; after: string; cropY: number };
+type Row = { src: string; before: string; after: string; crop: CropAnchor };
 
-const Crop = ({ row, height, className }: { row: Row; height: number; className?: string }) => (
-  <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
-    <div
-      className="absolute left-1/2 w-[304px]"
-      style={{ top: height > CROP_H ? CROP_PANEL_SHIFT : 0, transform: `translate(-50%, ${(row.cropY / PHONE_H) * 100}%)` }}
-    >
-      <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
+function phonePlacement(crop: CropAnchor, height: number): { top: number; shift: string } {
+  if (crop === "top") return { top: EDGE, shift: "0%" };
+  if (crop === "bottom") return { top: height - EDGE, shift: "-100%" };
+  return { top: height / 2, shift: `${-crop * 100}%` };
+}
+
+const Crop = ({ row, height, className }: { row: Row; height: number; className?: string }) => {
+  const { top, shift } = phonePlacement(row.crop, height);
+  return (
+    <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
+      <div className="absolute left-1/2 w-[min(304px,calc(100%-32px))]" style={{ top, transform: `translate(-50%, ${shift})` }}>
+        <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
-/** Before is optional: Nava has what each screen replaced; the concept cases (My Daily, Book&Bite) have titles only. */
 const Pair = ({ row, big }: { row: Row; big?: boolean }) => (
   <span className="flex flex-col gap-1">
     {row.before && (
@@ -257,7 +263,7 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
     src,
     before: group.labels?.[i]?.before ?? "",
     after: group.labels?.[i]?.after ?? "",
-    cropY: group.labels?.[i]?.cropY ?? 0,
+    crop: group.labels?.[i]?.crop ?? "top",
   }));
   const [active, setActive] = useState(0);
   // Hover swaps the screen (Olha, 11 Dec), with a short intent delay: moving the pointer across the list towards
@@ -508,7 +514,7 @@ export default function CasePage({ project }: { project: Project }) {
       <Overview project={project} />
       <KeyDecisions decisions={project.decisions} />
       {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
-      {screens && (screens.labels?.some((l) => l.cropY !== undefined) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
+      {screens && (screens.labels?.some((l) => l.crop !== undefined) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
       {tokens && <DesignSystem group={tokens} />}
       <MoreCases id={project.id} />
     </article>
