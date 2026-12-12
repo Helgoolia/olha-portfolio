@@ -246,7 +246,7 @@ const Crop = ({ row, height, className }: { row: Row; height: number; className?
   );
 };
 
-const Pair = ({ row, big }: { row: Row; big?: boolean }) => (
+const Pair = ({ row }: { row: Row }) => (
   <span className="flex flex-col gap-1">
     {row.before && (
       <span className="text-sm text-content-tertiary line-through">
@@ -254,7 +254,7 @@ const Pair = ({ row, big }: { row: Row; big?: boolean }) => (
         {row.before}
       </span>
     )}
-    <span className={cn("font-heading text-content-primary", big ? "text-title" : "text-lead")}>{row.after}</span>
+    <span className="font-heading text-lead text-content-primary">{row.after}</span>
   </span>
 );
 
@@ -330,8 +330,9 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
       {/* Below lg: static rows */}
       <ul className="flex flex-col lg:hidden">
         {rows.map((row) => (
-          <li key={row.src} className="flex flex-col gap-4 border-t border-line-subtle py-6 first:border-t-0 first:pt-0">
-            <Pair row={row} big />
+          // Figma (12 Dec): no dividers; titles Heading/Lead in text/secondary, like the inactive pairs on desktop.
+          <li key={row.src} className="flex flex-col gap-4 py-6 first:pt-0 [&_.font-heading]:text-content-secondary">
+            <Pair row={row} />
             <Crop row={row} height={CROP_H} />
           </li>
         ))}
