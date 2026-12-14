@@ -233,11 +233,11 @@ export const projects: Project[] = [
         caption: "Key screens",
         images: [bb("04-1-phone"), bb("05-2-phone"), bb("05-3-phone"), bb("06-1-phone"), bb("06-3-phone")],
         labels: [
-          { after: "Filters as chips on the list", crop: "top" },
+          { after: "Filters as chips on the list", crop: 0.385 },
           { after: "Pick a hall on the layout", crop: "top" },
           { after: "Choose a table", crop: 0.497 },
           { after: "Editable summary", crop: "top" },
-          { after: "Track or cancel in My Places", crop: 0.543 },
+          { after: "Track or cancel in My Places", crop: 0.436 },
         ],
       },
       { caption: "Home, location & guests", images: [bb("01-1-phone"), bb("01-2-phone"), bb("01-3-phone")] },
