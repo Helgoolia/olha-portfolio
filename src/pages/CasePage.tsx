@@ -284,9 +284,9 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
       </h2>
 
       {/* Desktop: list + one panel (Figma: Case — Nava (desktop) · screens list). List ↔ panel 32,
-          two equal columns, pairs 8 apart (title → list 16, like every section). Hover and active are one state (Olha, 11 Dec): title text/primary and a
+          two equal columns, top-aligned (Olha, 14 Dec: the list starts right under the title), pairs 8 apart (title → list 16, like every section). Hover and active are one state (Olha, 11 Dec): title text/primary and a
           1px accent/text-hover line on the left that grows from top to bottom. */}
-      <div className="hidden lg:grid lg:grid-cols-2 lg:items-center lg:gap-8">
+      <div className="hidden lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
         <ul className="flex flex-col gap-2">
           {rows.map((row, i) => (
             <li key={row.src}>
