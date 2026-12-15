@@ -183,12 +183,12 @@ export const projects: Project[] = [
     gallery: [
       {
         caption: "Key screens",
-        images: [md("02-3-phone"), md("08-3-phone"), md("09-phone"), md("11-3-phone"), md("06-phone")],
+        images: [md("02-4-phone"), md("08-3-phone"), md("09-phone"), md("11-3-phone"), md("06-phone")],
         labels: [
-          { after: "AI suggests subtasks", crop: "bottom" },
+          { after: "AI suggests subtasks", crop: "top" },
           { after: "Play first, name it later", crop: "top" },
-          { after: "Assign, create a task or clear", crop: "bottom" },
-          { after: "Reassign time from History", crop: "bottom" },
+          { after: "Give unnamed time a task", crop: "bottom" },
+          { after: "Pull a task from History into Today", crop: "bottom" },
           { after: "Time log by day, as a PDF", crop: "top" },
         ],
       },
