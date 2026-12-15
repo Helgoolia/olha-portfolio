@@ -156,11 +156,11 @@ const BreakAfterColon = ({ text }: { text: string }) => {
   );
 };
 
-/** Figma: Gallery / Phone screen. 4px bezel, screen ratio 786:1704, corners and island scale with the width. */
+/** Figma: Gallery / Phone screen. Bezel = 2.5% of the phone width (S 198 → 5, L 243 → 6, key screens 304 → 7.5), border included; screen ratio 786:1704; corners and island scale with the width. A fixed 5px bezel made the screen ~1.7% bigger than in Figma at 304, so crops lost a few px at the panel edge (15 Dec). */
 const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px" }: { src: string; alt: string; sizes?: string }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
-    <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
+    <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-[calc(2.5cqw-1px)]">
       <img
         src={src}
         // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
