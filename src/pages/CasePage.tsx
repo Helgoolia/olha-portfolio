@@ -220,10 +220,10 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
  * screen, and nothing is tied to scrolling.
  * Below lg: static rows, each pair with its own crop (Figma A+B rows).
  * Crop (12 Dec): the phone (304 wide, narrower on tiny screens) is placed by an anchor, so the same rule works in the
- * 400 desktop panel and the 300 mobile crop: "top" = 32 from the panel's top, "bottom" = 32 from its bottom, a number =
+ * 400 desktop panel and the 400 mobile crop: "top" = 32 from the panel's top, "bottom" = 32 from its bottom, a number =
  * that point of the phone (0 top … 1 bottom) sits in the panel's middle. Figma: "<case> · screen positions" blocks.
  */
-const CROP_H = 300; // below lg
+const CROP_H = 400; // below lg: same as the desktop panel (15 Dec), so a crop checked in Figma looks the same on phones
 const PANEL_H = 400; // desktop panel
 const EDGE = 32;
 
