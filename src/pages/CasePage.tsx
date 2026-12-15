@@ -156,11 +156,11 @@ const BreakAfterColon = ({ text }: { text: string }) => {
   );
 };
 
-/** Figma: Gallery / Phone screen. 4px bezel, screen ratio 786:1704, corners and island scale with the width. */
+/** Figma: Gallery / Phone screen. Bezel = 2.5% of the phone width (S 198 → 5, L 243 → 6, key screens 304 → 7.5), border included; screen ratio 786:1704; corners and island scale with the width. A fixed 5px bezel made the screen ~1.7% bigger than in Figma at 304, so crops lost a few px at the panel edge (15 Dec). */
 const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px" }: { src: string; alt: string; sizes?: string }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
-    <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-1">
+    <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-[calc(2.5cqw-1px)]">
       <img
         src={src}
         // Pre-scaled (Lanczos) sizes keep 1px lines of light UIs visible; the browser's own big downscale blurs them away.
@@ -220,10 +220,10 @@ function KeyScreens({ group }: { group: GalleryGroup }) {
  * screen, and nothing is tied to scrolling.
  * Below lg: static rows, each pair with its own crop (Figma A+B rows).
  * Crop (12 Dec): the phone (304 wide, narrower on tiny screens) is placed by an anchor, so the same rule works in the
- * 400 desktop panel and the 300 mobile crop: "top" = 32 from the panel's top, "bottom" = 32 from its bottom, a number =
+ * 400 desktop panel and the 400 mobile crop: "top" = 32 from the panel's top, "bottom" = 32 from its bottom, a number =
  * that point of the phone (0 top … 1 bottom) sits in the panel's middle. Figma: "<case> · screen positions" blocks.
  */
-const CROP_H = 300; // below lg
+const CROP_H = 400; // below lg: same as the desktop panel (15 Dec), so a crop checked in Figma looks the same on phones
 const PANEL_H = 400; // desktop panel
 const EDGE = 32;
 
@@ -239,7 +239,7 @@ const Crop = ({ row, height, className }: { row: Row; height: number; className?
   const { top, shift } = phonePlacement(row.crop, height);
   return (
     <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
-      <div className="absolute left-1/2 w-[min(304px,calc(100%-32px))]" style={{ top, transform: `translate(-50%, ${shift})` }}>
+      <div className="absolute left-1/2 w-[min(304px,calc(100%-16px))]" style={{ top, transform: `translate(-50%, ${shift})` }}>
         <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
       </div>
     </div>
