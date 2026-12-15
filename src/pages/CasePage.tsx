@@ -239,7 +239,7 @@ const Crop = ({ row, height, className }: { row: Row; height: number; className?
   const { top, shift } = phonePlacement(row.crop, height);
   return (
     <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
-      <div className="absolute left-1/2 w-[min(304px,calc(100%-32px))]" style={{ top, transform: `translate(-50%, ${shift})` }}>
+      <div className="absolute left-1/2 w-[min(304px,calc(100%-16px))]" style={{ top, transform: `translate(-50%, ${shift})` }}>
         <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
       </div>
     </div>
