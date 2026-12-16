@@ -403,7 +403,7 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
       </div>
       <div
         ref={stage}
-        className="group relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-md"
+        className="group relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none"
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           drag.current = { id: e.pointerId, x: e.clientX, moved: false };
@@ -424,9 +424,13 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
         }}
         onPointerCancel={() => (drag.current = null)}
       >
-        {shot(pair.after, "after")}
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          {shot(pair.before, "before")}
+        {/* Only the pictures are clipped: the line and the handle may reach into the panel padding at 0% and 100%,
+            so the handle always stays whole and on the line (16 Dec). */}
+        <div className="absolute inset-0 overflow-hidden rounded-md">
+          {shot(pair.after, "after")}
+          <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+            {shot(pair.before, "before")}
+          </div>
         </div>
         <input
           type="range"
@@ -441,12 +445,12 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
         />
         {/* Line + handle (Figma: Case / Compare handle): light like the line, dark icon, soft shadow (16 Dec). */}
         <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-content-primary" style={{ left: `${pos}%` }} />
-        {/* The handle stays whole inside the stage: near the edges it stops 20px in (half its width) while the line goes on
-            to the edge (16 Dec: at 0% and 100% it was cut in half). Solid fills only: hover is pure white, as in Figma. */}
+        {/* Solid fills only. Hover and dragging look the same (white, lifted): a grey "pressed" handle for the whole drag
+            looked dim and see-through (16 Dec); the press only brings the shadow closer. */}
         <span
           aria-hidden
-          style={{ left: `clamp(20px, ${pos}%, calc(100% - 20px))` }}
-          className="pointer-events-none absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-[background-color,box-shadow] group-hover:bg-white group-hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-content-secondary group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg"
+          style={{ left: `${pos}%` }}
+          className="pointer-events-none absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-[background-color,box-shadow] group-hover:bg-white group-hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-white group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg"
         >
           <ChevronsLeftRight className="h-4 w-4" />
         </span>
