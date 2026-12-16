@@ -174,7 +174,7 @@ const BreakAfterColon = ({ text }: { text: string }) => {
 };
 
 /** Figma: Gallery / Phone screen. Bezel = 2.5% of the phone width (S 198 → 5, L 243 → 6, key screens 304 → 7.5), border included; screen ratio 786:1704; corners and island scale with the width. A fixed 5px bezel made the screen ~1.7% bigger than in Figma at 304, so crops lost a few px at the panel edge (15 Dec). */
-const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px" }: { src: string; alt: string; sizes?: string }) => (
+const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px", fade = false }: { src: string; alt: string; sizes?: string; fade?: boolean }) => (
   // cqw = % of the phone's width (the wrapper is the size container), so corners match Figma at 198 and 243.
   <div className="w-full [container-type:inline-size]">
     <div className="relative rounded-[15.7cqw] border border-line-subtle bg-bezel p-[calc(2.5cqw-1px)]">
@@ -185,7 +185,8 @@ const PhoneScreen = ({ src, alt, sizes = "(min-width: 1024px) 243px, 198px" }: {
         sizes={sizes}
         alt={alt}
         loading="lazy"
-        className="block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover"
+        {...(fade ? fadeIn : {})}
+        className={cn("block aspect-[786/1704] w-full rounded-[13.6cqw] object-cover", fade && "img-fade")}
       />
       <span aria-hidden className="absolute left-1/2 top-[4cqw] h-[9cqw] w-[31cqw] -translate-x-1/2 rounded-full bg-bezel" />
     </div>
@@ -252,12 +253,12 @@ function phonePlacement(crop: CropAnchor, height: number): { top: number; shift:
   return { top: height / 2, shift: `${-crop * 100}%` };
 }
 
-const Crop = ({ row, height, className }: { row: Row; height: number; className?: string }) => {
+const Crop = ({ row, height, className, fade }: { row: Row; height: number; className?: string; fade?: boolean }) => {
   const { top, shift } = phonePlacement(row.crop, height);
   return (
     <div className={cn("relative overflow-hidden rounded-lg bg-sidebar-bg", className)} style={{ height }}>
       <div className="absolute left-1/2 w-[min(304px,calc(100%-16px))]" style={{ top, transform: `translate(-50%, ${shift})` }}>
-        <PhoneScreen src={row.src} alt={row.after} sizes="304px" />
+        <PhoneScreen src={row.src} alt={row.after} sizes="304px" fade={fade} />
       </div>
     </div>
   );
@@ -370,6 +371,16 @@ function BeforeAfter({ group, level = 2 }: { group: GalleryGroup; level?: 2 | 3 
  * Pictures keep 16:10 at every width (16 Dec): the panel grows in height instead of letterboxing.
  */
 
+/** Pictures fade in once loaded (.img-fade, 300, as on Illustrations); cached ones show at once. Spread onto an <img>. */
+const fadeIn = {
+  ref: (el: HTMLImageElement | null) => {
+    if (el?.complete && el.naturalWidth) el.dataset.loaded = "";
+  },
+  onLoad: (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.dataset.loaded = "";
+  },
+};
+
 /** Slider screens: 2880 originals + 1440 for phones and 1x screens. */
 const screenSrcSet = (src: string) => `${src.replace(/\.webp$/, "-1440.webp")} 1440w, ${src} 2880w`;
 
@@ -396,7 +407,8 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
       loading="lazy"
       decoding="async"
       draggable={false}
-      className={cn("absolute inset-0 h-full w-full object-cover", side === "before" && "pointer-events-none")}
+      {...fadeIn}
+      className={cn("img-fade absolute inset-0 h-full w-full object-cover", side === "before" && "pointer-events-none")}
     />
   );
 
@@ -491,7 +503,7 @@ function SideBySide({ pair }: { pair: ComparePair }) {
       {[pair.before, pair.after].map((s, i) => (
         <figure key={s.src} className="flex flex-col gap-3 lg:gap-4">
           <figcaption className={"text-xs text-content-secondary"}>{keepAI(s.label)}</figcaption>
-          <img src={s.src} alt="" loading="lazy" decoding="async" className="block aspect-[16/10] w-full rounded-md object-cover" />
+          <img src={s.src} alt="" loading="lazy" decoding="async" {...fadeIn} className="img-fade block aspect-[16/10] w-full rounded-md object-cover" />
         </figure>
       ))}
     </div>
@@ -508,7 +520,7 @@ function Phones({ pair, title }: { pair: ComparePair; title: string }) {
           <div key={s.src} className="flex flex-col items-center gap-4">
             <span className={"text-xs text-content-secondary"}>{s.label}</span>
             <div className="w-[272px]">
-              <PhoneScreen src={s.src} alt={`${s.label}: ${title}`} sizes="272px" />
+              <PhoneScreen src={s.src} alt={`${s.label}: ${title}`} sizes="272px" fade />
             </div>
           </div>
         ))}
@@ -518,7 +530,7 @@ function Phones({ pair, title }: { pair: ComparePair; title: string }) {
         {shots.map((s, i) => (
           <div key={s.src} className="flex flex-col gap-3">
             <span className={"text-xs text-content-secondary"}>{s.label}</span>
-            <Crop row={{ src: s.src, before: "", after: `${s.label}: ${title}`, crop: 0.5 }} height={260} />
+            <Crop row={{ src: s.src, before: "", after: `${s.label}: ${title}`, crop: 0.5 }} height={260} fade />
           </div>
         ))}
       </div>
