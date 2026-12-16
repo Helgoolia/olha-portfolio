@@ -30,6 +30,12 @@ const coverImg = "h-full w-full object-cover object-top";
  * the cover's own bottom colour under the image (coverScrim), so the art is never cropped at the sides.
  */
 const coverFitWidth = "absolute inset-x-0 top-0 h-auto w-full";
+/**
+ * Wide art (2880×1200, 2.4:1) is shown from a 2:1 box. It fills the box, pinned to the top: between 2:1 and 2.4:1
+ * it loses up to ~8% at each side (the titles keep 13% margins), above 2.4:1 only the bottom is cut. Fitting the
+ * width instead left a band of plain colour under the art with a hard edge (16 Dec).
+ */
+const coverWideFill = "absolute inset-0 h-full w-full object-cover object-top";
 /** Wide art next to each cover: /projects/Nava/cover.webp → /projects/Nava/cover-wide.webp */
 const coverWide = (cover: string) => cover.replace(/\.webp$/, "-wide.webp");
 /** Bottom gradient in the cover's own colour, eased so there is no solid band: solid only at the very bottom edge. */
@@ -78,7 +84,7 @@ function DesktopHome({ project }: { project: Project }) {
               style={{ backgroundColor: p.coverScrim ?? "#0f1016" }}
             >
               <img src={p.cover} alt="" className={cn(coverFitWidth, "cover-narrow")} />
-              <img src={coverWide(p.cover)} alt="" className={cn(coverFitWidth, "cover-wide")} />
+              <img src={coverWide(p.cover)} alt="" className={cn(coverWideFill, "cover-wide")} />
               <span
                 className="absolute inset-x-0 bottom-0 h-[180px]"
                 style={{ backgroundImage: scrim(p.coverScrim ?? "#0f1016") }}
