@@ -54,7 +54,7 @@ export interface Shot {
   label: string;
 }
 
-/** Figma: Case / Compare. Before is always the dimmer side. */
+/** Figma: Case / Compare. Both labels text/secondary. */
 export interface ComparePair {
   /** slider = one stage, a line to drag (screens of the same layout); screens = two 16:10 pictures side by side;
    *  phones = two phone screens side by side (stacked crops on phones). */

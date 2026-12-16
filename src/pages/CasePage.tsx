@@ -363,7 +363,7 @@ function BeforeAfter({ group, level = 2 }: { group: GalleryGroup; level?: 2 | 3 
 /* ---------- Compare (Figma: Case / Compare, 16 Dec) ---------- */
 
 /*
- * One panel (bg/sidebar, padding 16 → 32 on desktop, labels inside, nothing under it). Before is always the dimmer label.
+ * One panel (bg/sidebar, padding 16 → 32 on desktop, labels inside, nothing under it). Both labels text/secondary (16 Dec).
  * slider: one stage, the line starts at `position`; the whole stage is the drag area (click jumps the line), a range input
  *         gives the keyboard arrows (5%) and Home/End. On touch, a horizontal swipe drags and a vertical one scrolls the page.
  * screens: two 16:10 pictures side by side (stacked on phones). phones: two phones (stacked crops on phones, like key screens).
@@ -398,7 +398,7 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
   return (
     <div className="flex flex-col gap-3 lg:gap-4">
       <div className="flex justify-between text-xs">
-        <span className="text-content-tertiary">{pair.before.label}</span>
+        <span className="text-content-secondary">{pair.before.label}</span>
         <span className="text-content-secondary">{pair.after.label}</span>
       </div>
       <div
@@ -460,7 +460,7 @@ function SideBySide({ pair }: { pair: ComparePair }) {
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-8">
       {[pair.before, pair.after].map((s, i) => (
         <figure key={s.src} className="flex flex-col gap-3 lg:gap-4">
-          <figcaption className={cn("text-xs", i === 0 ? "text-content-tertiary" : "text-content-secondary")}>{keepAI(s.label)}</figcaption>
+          <figcaption className={"text-xs text-content-secondary"}>{keepAI(s.label)}</figcaption>
           <img src={s.src} alt="" loading="lazy" decoding="async" className="block aspect-[16/10] w-full rounded-md object-cover" />
         </figure>
       ))}
@@ -476,7 +476,7 @@ function Phones({ pair, title }: { pair: ComparePair; title: string }) {
       <div className="hidden lg:grid lg:grid-cols-2 lg:gap-4">
         {shots.map((s, i) => (
           <div key={s.src} className="flex flex-col items-center gap-4">
-            <span className={cn("text-xs", i === 0 ? "text-content-tertiary" : "text-content-secondary")}>{s.label}</span>
+            <span className={"text-xs text-content-secondary"}>{s.label}</span>
             <div className="w-[272px]">
               <PhoneScreen src={s.src} alt={`${s.label}: ${title}`} sizes="272px" />
             </div>
@@ -487,7 +487,7 @@ function Phones({ pair, title }: { pair: ComparePair; title: string }) {
       <div className="flex flex-col gap-6 lg:hidden">
         {shots.map((s, i) => (
           <div key={s.src} className="flex flex-col gap-3">
-            <span className={cn("text-xs", i === 0 ? "text-content-tertiary" : "text-content-secondary")}>{s.label}</span>
+            <span className={"text-xs text-content-secondary"}>{s.label}</span>
             <Crop row={{ src: s.src, before: "", after: `${s.label}: ${title}`, crop: 0.5 }} height={260} />
           </div>
         ))}
