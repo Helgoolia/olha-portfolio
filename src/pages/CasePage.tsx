@@ -375,6 +375,11 @@ const screenSrcSet = (src: string) => `${src.replace(/\.webp$/, "-1440.webp")} 1
 
 function Slider({ pair, title }: { pair: ComparePair; title: string }) {
   const [pos, setPos] = useState(pair.position ?? 50);
+  // A jump (click, tap, keyboard) glides 200ms; while dragging the line follows the pointer with no delay.
+  const [glide, setGlide] = useState(false);
+  // Literal class names (Tailwind only generates classes it can read in the source).
+  const glideCls = (prop: "left" | "clip-path") =>
+    glide && (prop === "left" ? "transition-[left] duration-200 motion-reduce:transition-none" : "transition-[clip-path] duration-200 motion-reduce:transition-none");
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; moved: boolean } | null>(null);
   const moveTo = (clientX: number) => {
@@ -409,17 +414,26 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
           drag.current = { id: e.pointerId, x: e.clientX, moved: false };
           e.currentTarget.setPointerCapture(e.pointerId);
           // Mouse and pen jump at once; a finger waits to see if this is a swipe or a tap (a vertical swipe scrolls the page).
-          if (e.pointerType !== "touch") moveTo(e.clientX);
+          if (e.pointerType !== "touch") {
+            setGlide(true);
+            moveTo(e.clientX);
+          }
         }}
         onPointerMove={(e) => {
           const d = drag.current;
           if (!d || d.id !== e.pointerId) return;
           if (Math.abs(e.clientX - d.x) > 3) d.moved = true;
-          if (d.moved || e.pointerType !== "touch") moveTo(e.clientX);
+          if (d.moved) {
+            setGlide(false);
+            moveTo(e.clientX);
+          }
         }}
         onPointerUp={(e) => {
           const d = drag.current;
-          if (d && e.pointerType === "touch" && !d.moved) moveTo(e.clientX); // tap jumps the line
+          if (d && e.pointerType === "touch" && !d.moved) {
+            setGlide(true); // tap jumps the line
+            moveTo(e.clientX);
+          }
           drag.current = null;
         }}
         onPointerCancel={() => (drag.current = null)}
@@ -428,7 +442,7 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
             so the handle always stays whole and on the line (16 Dec). */}
         <div className="absolute inset-0 overflow-hidden rounded-md">
           {shot(pair.after, "after")}
-          <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          <div className={cn("absolute inset-0", glideCls("clip-path"))} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
             {shot(pair.before, "before")}
           </div>
         </div>
@@ -438,13 +452,20 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
           max={100}
           step={5}
           value={Math.round(pos)}
-          onChange={(e) => setPos(Number(e.target.value))}
+          onChange={(e) => {
+            setGlide(true);
+            setPos(Number(e.target.value));
+          }}
           aria-label={`${pair.before.label} and ${pair.after.label}: move the line to compare`}
           aria-valuetext={`${Math.round(pos)}% ${pair.before.label.toLowerCase()}`}
           className="peer sr-only"
         />
         {/* Line + handle (Figma: Case / Compare handle): light like the line, dark icon, soft shadow (16 Dec). */}
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-content-primary" style={{ left: `${pos}%` }} />
+        <span
+          aria-hidden
+          className={cn("pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-content-primary", glideCls("left"))}
+          style={{ left: `${pos}%` }}
+        />
         {/* States as in Figma (Case / Compare handle). Hover = the pointer is on the handle itself (over the rest of the
             picture it stays Default, so the hover is visible); Pressed = dragging from anywhere on the stage: white, the
             shadow comes closer (16 Dec: a grey pressed handle looked dim during the whole drag). The handle takes no
@@ -452,7 +473,10 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
         <span
           aria-hidden
           style={{ left: `${pos}%` }}
-          className="absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-[background-color,box-shadow] hover:bg-white hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-white group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg"
+          className={cn(
+            "absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:bg-white hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-white group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg",
+            glide ? "transition-[left,background-color,box-shadow] duration-200 motion-reduce:transition-none" : "transition-[background-color,box-shadow]",
+          )}
         >
           <ChevronsLeftRight className="h-4 w-4" />
         </span>
