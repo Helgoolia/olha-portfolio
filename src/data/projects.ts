@@ -204,9 +204,9 @@ export const projects: Project[] = [
     role: "Product designer (personal project)",
     tags: ["Productivity", "Time tracking", "Web app"],
     problem:
-      "From late 2022 to November 2026, I tracked my time in a Figma grid: a frame per week, hours typed as 3.45 for 3\u00a0h\u00a045\u00a0min. Every pause meant adding up by hand, and weekly totals often had to be recounted. Each week was a copied, renamed frame, found by\u00a0scrolling.",
+      "From late 2022 to November 2026, I tracked my time in a Figma grid: a frame per week, hours typed as 3.45\u00a0for 3\u00a0h\u00a045\u00a0min. Every pause meant adding up by hand, and weekly totals often had to be recounted. Each week was a copied, renamed frame, found by\u00a0scrolling.",
     // "\n" = line break in the facts card on desktop only.
-    scope: "UX, UI, build with Claude,\ntesting with 4 people",
+    scope: "UX, UI, build with Claude,\ntesting with\u00a04\u00a0people",
     status: "Live, v2 in design",
     solution:
       "A web app with the same weekly grid: a timer in every row, totals that count themselves, and past days you can edit. Designed in Figma, built with Claude as a coding agent.",
@@ -287,7 +287,7 @@ export const projects: Project[] = [
           { after: "AI suggests subtasks", crop: "top" },
           { after: "Play first, name it later", crop: "top" },
           { after: "Give unnamed time a task", crop: "bottom" },
-          { after: "Pull a task from History into Today", crop: "bottom" },
+          { after: "Pull a task from History into\u00a0Today", crop: "bottom" },
           { after: "Time log by day, as a PDF", crop: "top" },
         ],
       },

@@ -508,6 +508,18 @@ function Compare({ pair, title }: { pair: ComparePair; title: string }) {
 
 /* ---------- What testing changed ---------- */
 
+/** Hyphenated words never break at the hyphen ("desktop-" / "only"): each one is kept on one line. */
+const noHyphenBreak = (text: string) =>
+  text.split(/(\S*-\S*)/).map((part, i) =>
+    part.includes("-") ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 function TestingSection({ testing }: { testing: Testing }) {
   return (
     <section className="flex flex-col gap-4">
@@ -532,7 +544,7 @@ function TestingSection({ testing }: { testing: Testing }) {
                 <span className="w-px flex-1 bg-line" />
               </div>
               <div className="flex max-w-[720px] flex-col gap-1">
-                <h3 className="text-pretty font-heading text-lead text-content-primary">{c.title}</h3>
+                <h3 className="text-pretty font-heading text-lead text-content-primary">{noHyphenBreak(c.title)}</h3>
                 <p className="text-pretty text-base text-content-secondary">{c.text}</p>
               </div>
             </div>
