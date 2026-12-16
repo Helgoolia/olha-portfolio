@@ -445,12 +445,14 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
         />
         {/* Line + handle (Figma: Case / Compare handle): light like the line, dark icon, soft shadow (16 Dec). */}
         <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-content-primary" style={{ left: `${pos}%` }} />
-        {/* Solid fills only. Hover and dragging look the same (white, lifted): a grey "pressed" handle for the whole drag
-            looked dim and see-through (16 Dec); the press only brings the shadow closer. */}
+        {/* States as in Figma (Case / Compare handle). Hover = the pointer is on the handle itself (over the rest of the
+            picture it stays Default, so the hover is visible); Pressed = dragging from anywhere on the stage: white, the
+            shadow comes closer (16 Dec: a grey pressed handle looked dim during the whole drag). The handle takes no
+            clicks of its own: pointer events bubble to the stage, which does the dragging. */}
         <span
           aria-hidden
           style={{ left: `${pos}%` }}
-          className="pointer-events-none absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-[background-color,box-shadow] group-hover:bg-white group-hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-white group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg"
+          className="absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-[background-color,box-shadow] hover:bg-white hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-white group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg"
         >
           <ChevronsLeftRight className="h-4 w-4" />
         </span>
