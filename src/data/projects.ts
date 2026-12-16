@@ -33,6 +33,43 @@ export interface Project {
   flowCaption?: string;
   /** New gallery: each group is one row. 2+ images = phones in one row; 1 image = its own card (consecutive singles sit side by side). */
   gallery?: GalleryGroup[];
+  /** Third Overview block, same style as Solution. */
+  result?: string;
+  /** Facts card: where the product is now. */
+  status?: string;
+  /** Two pictures under Overview: what the product replaced → the product (Case / Compare, side by side). */
+  overviewPair?: ComparePair;
+  /** "What testing changed": setup panel, numbered changes with a Compare panel each, then "Also learned". */
+  testing?: Testing;
+  /** What comes next (e.g. "Next: version 2"). */
+  next?: { title: string; text: string };
+  /** The product started as a mobile concept: a part of its own with this lead, the Behance link and the key screens.
+   *  The Behance button then leaves the case header. */
+  mobileConcept?: { lead: string };
+}
+
+/** One picture of a Compare panel. `src` is the full-size webp; slider screens also have a `-1440` version. */
+export interface Shot {
+  src: string;
+  label: string;
+}
+
+/** Figma: Case / Compare. Before is always the dimmer side. */
+export interface ComparePair {
+  /** slider = one stage, a line to drag (screens of the same layout); screens = two 16:10 pictures side by side;
+   *  phones = two phone screens side by side (stacked crops on phones). */
+  kind: "slider" | "screens" | "phones";
+  before: Shot;
+  after: Shot;
+  /** `slider` only: where the line starts, % from the left (how much of Before shows). */
+  position?: number;
+}
+
+export interface Testing {
+  /** Setup panel: label → value. */
+  setup: [string, string][];
+  changes: { title: string; text: string; compare: ComparePair }[];
+  alsoLearned: string[];
 }
 
 export interface GalleryGroup {
@@ -161,25 +198,87 @@ export const projects: Project[] = [
   {
     id: "MyDaily",
     title: "My Daily",
-    description: "A day planner where you start the timer first and sort tasks later.",
-    type: "Mobile app · Concept",
+    // Non-breaking spaces keep short tails and numbers with their words (16 Dec, same as in Figma).
+    description: "A weekly time tracker for the web that replaced the timesheet I kept by hand\u00a0in\u00a0Figma.",
+    type: "Web app · Personal project",
     role: "Product designer (personal project)",
-    tags: ["Productivity", "Time tracking", "AI"],
-    problem: "Work often starts before it has a name: a quick call, a fix, a detour. If the timer needs a task first, that time goes untracked or lands on the wrong task, and the day's record stops matching what actually happened.",
-    scope: "UX, UI, design system, redesign after a design review",
-    solution: "Everything waits in To-Do, and today's tasks move to Activity, where the timer starts from the task row. Play in the tab bar starts the clock right away as an unnamed entry, and the time can be assigned to a task later, today or from History. Each task keeps a time log by day that can be shared as a PDF.",
+    tags: ["Productivity", "Time tracking", "Web app"],
+    problem:
+      "From late 2022 to November 2026, I tracked my time in a Figma grid: a frame per week, hours typed as 3.45 for 3\u00a0h\u00a045\u00a0min. Every pause meant adding up by hand, and weekly totals often had to be recounted. Each week was a copied, renamed frame, found by\u00a0scrolling.",
+    // "\n" = line break in the facts card on desktop only.
+    scope: "UX, UI, build with Claude,\ntesting with 4 people",
+    status: "Live, v2 in design",
+    solution:
+      "A web app with the same weekly grid: a timer in every row, totals that count themselves, and past days you can edit. Designed in Figma, built with Claude as a coding agent.",
+    result: "Since launch, My Daily has replaced the Figma grid: I log every workday in it.",
     decisions: [
-      "Play in the tab bar starts tracking at once; the entry gets a task later",
-      "Unassigned time stays visible with a warning until it's assigned, today or in History",
-      "To-Do holds everything; Activity holds only today's tasks, so the day stays short",
-      "AI suggests subtasks for a big task; the user replaces their list or adds to it",
-      "Sharing built in: a time log per task and a visit card from the profile, both as PDF",
+      "Starting a timer stops the running one: one clock at a time.",
+      "All tasks live in the sidebar; a week shows only the ones in use, so a task can pause for months and come back.",
+      "Tasks, not projects: no colors, a name is enough to start a timer.",
+      "Import and export in CSV, with a template for task, date and time.",
+      "UA and EN, dark and light themes, picked from the system.",
     ],
+    overviewPair: {
+      kind: "screens",
+      before: { src: md("pair-figma"), label: "Typed by hand in Figma" },
+      after: { src: md("pair-web"), label: "Timed in My Daily" },
+    },
+    testing: {
+      setup: [
+        ["Testers", "4, session recordings in Microsoft\u00a0Clarity"],
+        ["Unmoderated", "2 testers, 1\u20132\u00a0days"],
+        ["Task-based", "2 testers, 15\u201320\u00a0min"],
+        ["Plus", "My own daily use since\u00a0launch"],
+      ],
+      changes: [
+        {
+          title: "The first row says what to do",
+          text: "The empty week gave no hint. In\u00a011\u00a0seconds, a tester clicked static labels 8\u00a0times.",
+          compare: {
+            kind: "slider",
+            position: 20,
+            before: { src: md("t1-before"), label: "Before" },
+            after: { src: md("t1-after"), label: "After" },
+          },
+        },
+        {
+          title: "An Add button appears as you type",
+          text: "The \"+\" looked like a button but did nothing on click.",
+          compare: {
+            kind: "slider",
+            position: 50,
+            before: { src: md("t2-before"), label: "Before" },
+            after: { src: md("t2-after"), label: "After" },
+          },
+        },
+        {
+          title: "Phones get a clear desktop-only\u00a0screen",
+          text: "The old screen asked to make the window wider, which a phone can't do.",
+          compare: {
+            kind: "phones",
+            before: { src: md("t3-before"), label: "Before" },
+            after: { src: md("t3-after"), label: "After" },
+          },
+        },
+      ],
+      alsoLearned: [
+        "No tester came back after the test: none of them tracks time. My Daily is for people who already log their hours.",
+        "After the first test, past cells got a hover hint: a text cursor and a grey 0:00. Testers still clicked the day header and never looked at the cells. In v2, the header selects the day's column.",
+        "Three testers asked for reminders. They stay out: that's a planner, and My Daily is a time log.",
+      ],
+    },
+    next: {
+      title: "Next: version 2",
+      text: "In design now: subtasks, session times, a Done section, Other for rarely used tasks, and a day header that selects its column. Subtasks and Other come from my own use; Done, session times and the day header from testers.",
+    },
+    mobileConcept: {
+      lead: "My Daily started as a mobile concept. Built for real, it went web first: I track time at my laptop.",
+    },
     behance: "https://www.behance.net/gallery/249149985/My-Daily-Productivity-Mobile-App",
     liveUrl: "https://my-daily-black.vercel.app/?t=portfolio",
     cover: "/projects/MyDaily/cover.webp",
-    coverScrim: "#26252a",
-    flow: md("00-flow"),
+    // Bottom of the new cover (16 Dec): the dark floor under the laptop.
+    coverScrim: "#151518",
     gallery: [
       {
         caption: "Key screens",
@@ -192,17 +291,6 @@ export const projects: Project[] = [
           { after: "Time log by day, as a PDF", crop: "top" },
         ],
       },
-      { caption: "Profile & visit card", images: [md("01-1-phone"), md("01-2-phone"), md("01-3-phone")] },
-      { caption: "Tasks & AI subtasks", images: [md("02-1-phone"), md("02-2-phone"), md("02-3-phone")] },
-      { caption: "To-Do list", images: [md("03-phone")] },
-      { caption: "Task actions", images: [md("04-phone")] },
-      { caption: "Completed tasks", images: [md("05-1-phone"), md("05-2-phone"), md("05-3-phone")] },
-      { caption: "Time log", images: [md("06-phone")] },
-      { caption: "Empty time log", images: [md("07-phone")] },
-      { caption: "Activity: today", images: [md("08-1-phone"), md("08-2-phone"), md("08-3-phone")] },
-      { caption: "Unassigned time", images: [md("09-phone")] },
-      { caption: "Assign to a task", images: [md("10-phone")] },
-      { caption: "History & time reassign", images: [md("11-1-phone"), md("11-2-phone"), md("11-3-phone")] },
     ],
   },
   {

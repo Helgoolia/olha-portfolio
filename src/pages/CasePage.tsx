@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsLeftRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CropAnchor, GalleryGroup, Project } from "@/data/projects";
+import type { ComparePair, CropAnchor, GalleryGroup, Project, Shot, Testing } from "@/data/projects";
 import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
-import { TagList, primaryButton, secondaryButton } from "@/components/site/primitives";
+import { TagList, keepAI, primaryButton, secondaryButton } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
 /*
  * New case page (Figma: Case — Nava desktop / mobile 390).
- * Structure: header → cover → Problem/Solution + facts → Key decisions → flow → key screens → design system → More cases.
+ * Structure: header → cover → Problem/Solution(/Result) + facts → [overview pair] → Key decisions → flow → [What testing changed → Next]
+ * → key screens ([inside the Mobile concept part]) → design system → More cases. Brackets: My Daily web first (Figma 557:3244, 16 Dec).
  * Desktop = lg and up (sidebar layout); below lg the mobile layout (Back link, horizontal scroll rows).
  */
 
@@ -25,7 +26,8 @@ const sectionTitle = "font-heading text-title text-content-primary";
 function CaseHeader({ project }: { project: Project }) {
   // "Home" on both sizes; it returns to the homepage preview of this case (mobile: this case open in the accordion).
   const home = `/?case=${project.id}`;
-  const behance = project.behance && (
+  // My Daily: the Behance case is the old mobile concept, so its button lives in the Mobile concept part.
+  const behance = project.behance && !project.mobileConcept && (
     <a href={project.behance} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "w-full sm:w-auto")}>
       Full case on Behance
       <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />
@@ -80,6 +82,7 @@ function Facts({ project }: { project: Project }) {
     ["Role", project.role],
     ["Scope", project.scope],
     ["Timeline", project.timeline],
+    ["Status", project.status],
   ].filter((f): f is [string, string] => Boolean(f[1]));
 
   return (
@@ -87,7 +90,20 @@ function Facts({ project }: { project: Project }) {
       {facts.map(([label, value]) => (
         <div key={label} className="flex flex-col gap-1">
           <dt className="text-xs text-content-tertiary">{label}</dt>
-          <dd className="text-sm text-content-primary">{value}</dd>
+          <dd className="text-sm text-content-primary">
+            {/* "\n" in a value = a line break on desktop only (Figma: Scope breaks after "Claude,"). */}
+            {value.split("\n").map((part, i) => (
+              <span key={i}>
+                {i > 0 && (
+                  <>
+                    {" "}
+                    <br className="hidden lg:inline" />
+                  </>
+                )}
+                {part}
+              </span>
+            ))}
+          </dd>
         </div>
       ))}
     </dl>
@@ -107,6 +123,7 @@ function Overview({ project }: { project: Project }) {
       <div className="flex max-w-[760px] flex-1 flex-col gap-8">
         <Prose label="Problem">{project.problem}</Prose>
         <Prose label="Solution">{project.solution}</Prose>
+        {project.result && <Prose label="Result">{project.result}</Prose>}
       </div>
       <Facts project={project} />
     </section>
@@ -258,7 +275,8 @@ const Pair = ({ row }: { row: Row }) => (
   </span>
 );
 
-function BeforeAfter({ group }: { group: GalleryGroup }) {
+function BeforeAfter({ group, level = 2 }: { group: GalleryGroup; level?: 2 | 3 }) {
+  const Heading = level === 3 ? "h3" : "h2";
   const rows: Row[] = group.images.map((src, i) => ({
     src,
     before: group.labels?.[i]?.before ?? "",
@@ -279,9 +297,9 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className={sectionTitle}>
+      <Heading className={sectionTitle}>
         <BreakAfterColon text={group.caption ?? ""} />
-      </h2>
+      </Heading>
 
       {/* Desktop: list + one panel (Figma: Case — Nava (desktop) · screens list). List ↔ panel 32,
           two equal columns, top-aligned (Olha, 14 Dec: the list starts right under the title), pairs 8 apart (title → list 16, like every section). Hover and active are one state (Olha, 11 Dec): title text/primary and a
@@ -331,12 +349,252 @@ function BeforeAfter({ group }: { group: GalleryGroup }) {
       <ul className="flex flex-col lg:hidden">
         {rows.map((row) => (
           // Figma (12 Dec): no dividers; titles Heading/Lead in text/secondary, like the inactive pairs on desktop.
-          <li key={row.src} className="flex flex-col gap-4 py-6 first:pt-0 [&_.font-heading]:text-content-secondary">
+          // 20 above and below each screen (16 Dec, was 24): 40 between screens, as between the testing changes.
+          <li key={row.src} className="flex flex-col gap-4 py-5 first:pt-0 [&_.font-heading]:text-content-secondary">
             <Pair row={row} />
             <Crop row={row} height={CROP_H} />
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/* ---------- Compare (Figma: Case / Compare, 16 Dec) ---------- */
+
+/*
+ * One panel (bg/sidebar, padding 16 → 32 on desktop, labels inside, nothing under it). Before is always the dimmer label.
+ * slider: one stage, the line starts at `position`; the whole stage is the drag area (click jumps the line), a range input
+ *         gives the keyboard arrows (5%) and Home/End. On touch, a horizontal swipe drags and a vertical one scrolls the page.
+ * screens: two 16:10 pictures side by side (stacked on phones). phones: two phones (stacked crops on phones, like key screens).
+ * Pictures keep 16:10 at every width (16 Dec): the panel grows in height instead of letterboxing.
+ */
+
+/** Slider screens: 2880 originals + 1440 for phones and 1x screens. */
+const screenSrcSet = (src: string) => `${src.replace(/\.webp$/, "-1440.webp")} 1440w, ${src} 2880w`;
+
+function Slider({ pair, title }: { pair: ComparePair; title: string }) {
+  const [pos, setPos] = useState(pair.position ?? 50);
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; moved: boolean } | null>(null);
+  const moveTo = (clientX: number) => {
+    const r = stage.current?.getBoundingClientRect();
+    if (!r) return;
+    setPos(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
+  };
+  const shot = (s: Shot, side: "before" | "after") => (
+    <img
+      src={s.src.replace(/\.webp$/, "-1440.webp")}
+      srcSet={screenSrcSet(s.src)}
+      sizes="(min-width: 1024px) 1248px, 100vw"
+      alt={`${s.label}: ${title}`}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className={cn("absolute inset-0 h-full w-full object-cover", side === "before" && "pointer-events-none")}
+    />
+  );
+
+  return (
+    <div className="flex flex-col gap-3 lg:gap-4">
+      <div className="flex justify-between text-xs">
+        <span className="text-content-tertiary">{pair.before.label}</span>
+        <span className="text-content-secondary">{pair.after.label}</span>
+      </div>
+      <div
+        ref={stage}
+        className="group relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-md"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          drag.current = { id: e.pointerId, x: e.clientX, moved: false };
+          e.currentTarget.setPointerCapture(e.pointerId);
+          // Mouse and pen jump at once; a finger waits to see if this is a swipe or a tap (a vertical swipe scrolls the page).
+          if (e.pointerType !== "touch") moveTo(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || d.id !== e.pointerId) return;
+          if (Math.abs(e.clientX - d.x) > 3) d.moved = true;
+          if (d.moved || e.pointerType !== "touch") moveTo(e.clientX);
+        }}
+        onPointerUp={(e) => {
+          const d = drag.current;
+          if (d && e.pointerType === "touch" && !d.moved) moveTo(e.clientX); // tap jumps the line
+          drag.current = null;
+        }}
+        onPointerCancel={() => (drag.current = null)}
+      >
+        {shot(pair.after, "after")}
+        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          {shot(pair.before, "before")}
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={Math.round(pos)}
+          onChange={(e) => setPos(Number(e.target.value))}
+          aria-label={`${pair.before.label} and ${pair.after.label}: move the line to compare`}
+          aria-valuetext={`${Math.round(pos)}% ${pair.before.label.toLowerCase()}`}
+          className="peer sr-only"
+        />
+        {/* Line + handle (Figma: Case / Compare handle): light like the line, dark icon, soft shadow (16 Dec). Light theme: the handle is dark (content-primary flips), hover lightens it a little. */}
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-content-primary" style={{ left: `${pos}%` }} />
+        <span
+          aria-hidden
+          style={{ left: `${pos}%` }}
+          className="pointer-events-none absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-content-primary text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition-[background-color,box-shadow] group-hover:bg-content-primary/90 dark:group-hover:bg-white group-hover:shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-active:bg-content-secondary group-active:shadow-[0_1px_4px_rgba(0,0,0,0.5)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sidebar-bg"
+        >
+          <ChevronsLeftRight className="h-4 w-4" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SideBySide({ pair }: { pair: ComparePair }) {
+  return (
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-8">
+      {[pair.before, pair.after].map((s, i) => (
+        <figure key={s.src} className="flex flex-col gap-3 lg:gap-4">
+          <figcaption className={cn("text-xs", i === 0 ? "text-content-tertiary" : "text-content-secondary")}>{keepAI(s.label)}</figcaption>
+          <img src={s.src} alt="" loading="lazy" decoding="async" className="block aspect-[16/10] w-full rounded-md object-cover" />
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function Phones({ pair, title }: { pair: ComparePair; title: string }) {
+  const shots = [pair.before, pair.after];
+  return (
+    <>
+      {/* Desktop: two phones, labels centered over each */}
+      <div className="hidden lg:grid lg:grid-cols-2 lg:gap-4">
+        {shots.map((s, i) => (
+          <div key={s.src} className="flex flex-col items-center gap-4">
+            <span className={cn("text-xs", i === 0 ? "text-content-tertiary" : "text-content-secondary")}>{s.label}</span>
+            <div className="w-[272px]">
+              <PhoneScreen src={s.src} alt={`${s.label}: ${title}`} sizes="272px" />
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Phones: stacked crops, 260 high, centred on the message (Figma 16 Dec: no tall empty screen) */}
+      <div className="flex flex-col gap-6 lg:hidden">
+        {shots.map((s, i) => (
+          <div key={s.src} className="flex flex-col gap-3">
+            <span className={cn("text-xs", i === 0 ? "text-content-tertiary" : "text-content-secondary")}>{s.label}</span>
+            <Crop row={{ src: s.src, before: "", after: `${s.label}: ${title}`, crop: 0.5 }} height={260} />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Compare({ pair, title }: { pair: ComparePair; title: string }) {
+  return (
+    <div className="rounded-lg bg-sidebar-bg p-4 lg:p-8">
+      {pair.kind === "slider" && <Slider pair={pair} title={title} />}
+      {pair.kind === "screens" && <SideBySide pair={pair} />}
+      {pair.kind === "phones" && <Phones pair={pair} title={title} />}
+    </div>
+  );
+}
+
+/* ---------- What testing changed ---------- */
+
+function TestingSection({ testing }: { testing: Testing }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>What testing changed</h2>
+      {/* Setup panel: 4 columns on desktop, 2 on phones */}
+      <dl className="grid grid-cols-2 gap-4 rounded-lg border border-line p-4 lg:grid-cols-4 lg:gap-5 lg:p-5">
+        {testing.setup.map(([label, value]) => (
+          <div key={label} className="flex flex-col gap-1">
+            <dt className="text-xs text-content-tertiary">{label}</dt>
+            <dd className="text-pretty text-sm text-content-primary">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {/* Changes 40 apart (no section rhythm of 64 here: they are one list). Rail like the AI page: number + a line down
+          to the end of the text. Text above the visual, labels inside the panel, nothing under it. */}
+      <ol className="flex flex-col gap-10 py-6">
+        {testing.changes.map((c, i) => (
+          <li key={c.title} className="flex flex-col gap-4">
+            <div className="flex gap-4">
+              <div aria-hidden className="flex flex-col items-center gap-2">
+                <span className="text-base font-semibold text-brand-text">{String(i + 1).padStart(2, "0")}</span>
+                <span className="w-px flex-1 bg-line" />
+              </div>
+              <div className="flex max-w-[720px] flex-col gap-1">
+                <h3 className="text-pretty font-heading text-lead text-content-primary">{c.title}</h3>
+                <p className="text-pretty text-base text-content-secondary">{c.text}</p>
+              </div>
+            </div>
+            <Compare pair={c.compare} title={c.title} />
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-col gap-4">
+        <h3 className="font-heading text-lead text-content-primary">Also learned</h3>
+        <ul className="flex flex-col gap-6">
+          {testing.alsoLearned.map((t) => (
+            <li key={t} className="flex">
+              {/* 6px accent dot in a 24 column, centred on the first line */}
+              <span aria-hidden className="flex h-6 w-6 shrink-0 items-center">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-text" />
+              </span>
+              <p className="max-w-[720px] text-pretty text-base text-content-secondary">{t}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Next({ title, text }: { title: string; text: string }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className={sectionTitle}>{title}</h2>
+      <p className="max-w-[720px] text-pretty text-base text-content-secondary">{text}</p>
+    </section>
+  );
+}
+
+/* ---------- Mobile concept part ---------- */
+
+/** A part of its own under a full-bleed line (like More cases): title as big as the page title, lead, the Behance case,
+ *  then its key screens. Desktop: the button sits right, bottom-aligned; phones: under the lead, 24 apart. */
+function MobileConcept({ project, screens }: { project: Project; screens?: GalleryGroup }) {
+  return (
+    <section
+      aria-labelledby="mobile-concept"
+      className="-mx-4 flex flex-col gap-8 border-t border-line px-4 pt-12 lg:-mx-8 lg:px-8 lg:pt-16"
+    >
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+        <div className="flex max-w-[720px] flex-col gap-4">
+          <h2 id="mobile-concept" className="font-heading text-page text-content-primary">
+            Mobile concept
+          </h2>
+          <p className="text-pretty text-base text-content-secondary">{project.mobileConcept?.lead}</p>
+        </div>
+        {project.behance && (
+          <a
+            href={project.behance}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(secondaryButton, "mt-2 w-fit lg:mt-0 lg:shrink-0")}
+          >
+            Full case on Behance
+            <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />
+          </a>
+        )}
+      </div>
+      {screens && <BeforeAfter group={screens} level={3} />}
     </section>
   );
 }
@@ -513,9 +771,16 @@ export default function CasePage({ project }: { project: Project }) {
         />
       </div>
       <Overview project={project} />
+      {project.overviewPair && <Compare pair={project.overviewPair} title={project.title} />}
       <KeyDecisions decisions={project.decisions} />
       {project.flow && <Flow src={project.flow} title={project.flowCaption ?? "User flow"} />}
-      {screens && (screens.labels?.some((l) => l.crop !== undefined) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)}
+      {project.testing && <TestingSection testing={project.testing} />}
+      {project.next && <Next {...project.next} />}
+      {project.mobileConcept ? (
+        <MobileConcept project={project} screens={screens} />
+      ) : (
+        screens && (screens.labels?.some((l) => l.crop !== undefined) ? <BeforeAfter group={screens} /> : <KeyScreens group={screens} />)
+      )}
       {tokens && <DesignSystem group={tokens} />}
       <MoreCases id={project.id} />
     </article>
