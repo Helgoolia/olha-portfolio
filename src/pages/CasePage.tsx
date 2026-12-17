@@ -678,16 +678,40 @@ const TokenGroup = ({ title, tokens }: { title: string; tokens: Token[] }) => (
 
 function DesignSystem({ group }: { group: GalleryGroup }) {
   const [showAll, setShowAll] = useState(false);
+  const reveal = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const tokens = group.tokens ?? [];
   const extra = group.extraTokens ?? [];
-  const all = [...tokens, ...extra];
-  const key = group.keyTokens ? all.filter((t) => group.keyTokens!.includes(t.name)) : all;
+  const total = tokens.length + extra.length;
+  const shown = Math.min(group.collapsedCount ?? total, tokens.length);
   const full = (
     <>
       <TokenGroup title="shadcn/ui roles" tokens={tokens} />
       {extra.length > 0 && <TokenGroup title="Product-specific" tokens={extra} />}
     </>
   );
+
+  /*
+   * "Show less" sits under the long list. While the list closes, keep the button where the finger is: if the closing
+   * part is (partly) above the top of the screen, the page scrolls up by exactly what the list loses, frame by frame.
+   * Otherwise the button and the whole context would fly ~600 px up (iPhone video, 17 Dec).
+   */
+  const collapse = () => {
+    const el = reveal.current;
+    const btn = toggle.current;
+    setShowAll(false);
+    if (!el || !btn) return;
+    const h0 = el.offsetHeight;
+    const y0 = window.scrollY;
+    if (btn.getBoundingClientRect().top - h0 > 80) return; // the list's top stays on screen: nothing to keep
+    const end = performance.now() + 260;
+    const step = () => {
+      // "instant": the site sets scroll-behavior: smooth, which would make every step lag behind the list.
+      window.scrollTo({ top: y0 - (h0 - el.offsetHeight), behavior: "instant" });
+      if (performance.now() < end) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
 
   return (
     <section className="flex flex-col gap-8">
@@ -707,30 +731,48 @@ function DesignSystem({ group }: { group: GalleryGroup }) {
       {/* Desktop: always the full list in two columns */}
       <div className="hidden gap-8 lg:flex">{full}</div>
 
-      {/* Mobile: key tokens first, "Show all" expands both groups */}
+      {/*
+        Mobile (Figma: Case — Nava (mobile 390) and "· Design system expanded", 17 Dec): the same two groups as on desktop.
+        Collapsed = the first rows of shadcn/ui roles; "Show all" continues the list under them (nothing above changes),
+        opening by height like the case accordion: grid rows 0fr ↔ 1fr, 200 ms. Closed part stays mounted but inert.
+      */}
       <div className="flex flex-col gap-2 lg:hidden">
-        {showAll ? (
-          <div className="flex flex-col gap-8">{full}</div>
-        ) : (
+        <h3 className={cn(overline, "text-content-tertiary")}>shadcn/ui roles</h3>
+        <ul>
+          {tokens.slice(0, shown).map((t) => (
+            <TokenRow key={t.name} {...t} />
+          ))}
+        </ul>
+        {shown < total && (
           <>
-            <h3 className={cn(overline, "text-content-tertiary")}>Key tokens</h3>
-            <ul>
-              {key.map((t) => (
-                <TokenRow key={t.name} {...t} />
-              ))}
-            </ul>
+            <div
+              ref={reveal}
+              {...(!showAll && { inert: "" })}
+              className={cn(
+                "-mt-2 grid transition-[grid-template-rows,opacity] duration-200",
+                showAll ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+              )}
+            >
+              <div className="flex min-h-0 flex-col gap-8 overflow-hidden [&>*]:shrink-0">
+                <ul>
+                  {tokens.slice(shown).map((t) => (
+                    <TokenRow key={t.name} {...t} />
+                  ))}
+                </ul>
+                {extra.length > 0 && <TokenGroup title="Product-specific" tokens={extra} />}
+              </div>
+            </div>
+            <button
+              ref={toggle}
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => (showAll ? collapse() : setShowAll(true))}
+              className="flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showAll ? "Show less" : `Show all ${total} tokens`}
+              <ChevronDown className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", showAll && "rotate-180")} aria-hidden />
+            </button>
           </>
-        )}
-        {key.length < all.length && (
-          <button
-            type="button"
-            aria-expanded={showAll}
-            onClick={() => setShowAll((v) => !v)}
-            className="flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {showAll ? "Show less" : `Show all ${all.length} tokens`}
-            <ChevronDown className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", showAll && "rotate-180")} aria-hidden />
-          </button>
         )}
       </div>
     </section>
