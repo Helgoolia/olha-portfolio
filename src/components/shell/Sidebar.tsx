@@ -58,22 +58,24 @@ const GroupLabel = ({ children }: { children: string }) => (
   <p className="pl-2 text-overline uppercase text-content-tertiary">{children}</p>
 );
 
-type Props = { collapsed: boolean; canCollapse: boolean; onToggle: () => void };
+/** instant: the page change itself expanded or collapsed the panel, so its width snaps instead of animating (AppShell). */
+type Props = { collapsed: boolean; instant?: boolean; canCollapse: boolean; onToggle: () => void };
 
 /**
  * Desktop sidebar (Figma: Sidebar 288 / Sidebar (collapsed) 64). Sticky, only the content scrolls.
  * Collapse/expand mirrors the Figma prototype (Smart animate, ease in-out, 250 ms): the panel's width animates,
  * the content swaps and fades in (expanding reveals it as the panel grows). No motion with prefers-reduced-motion.
  */
-export function Sidebar({ collapsed, canCollapse, onToggle }: Props) {
+export function Sidebar({ collapsed, instant = false, canCollapse, onToggle }: Props) {
   const { activeCase, openCase } = useCaseNavigation();
   return (
     <div
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-line bg-sidebar-bg transition-[width] ease-in-out motion-reduce:transition-none lg:block",
+        "sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-line bg-sidebar-bg ease-in-out motion-reduce:transition-none lg:block",
+        !instant && "transition-[width]",
         collapsed ? "w-16" : "w-72",
       )}
-      style={{ transitionDuration: "250ms" }}
+      style={instant ? undefined : { transitionDuration: "250ms" }}
     >
       {collapsed ? (
         <Collapsed key="collapsed" activeCase={activeCase} openCase={openCase} onToggle={onToggle} />

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fadeIn } from "@/lib/imgFade";
 import { StatusCard } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
@@ -102,7 +103,8 @@ function Profile({ className }: { className?: string }) {
         height={1000}
         alt="Olha Zadnieprian"
         decoding="async"
-        className="aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover sm:row-span-2 sm:h-full sm:min-h-0 sm:aspect-auto sm:self-stretch lg:aspect-[4/5] lg:h-auto lg:self-auto"
+        {...fadeIn}
+        className="img-fade aspect-[4/5] w-full rounded-lg border border-line-subtle object-cover sm:row-span-2 sm:h-full sm:min-h-0 sm:aspect-auto sm:self-stretch lg:aspect-[4/5] lg:h-auto lg:self-auto"
       />
       <StatusCard />
     </div>

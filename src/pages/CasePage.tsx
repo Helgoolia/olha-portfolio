@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsLeftRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fadeIn } from "@/lib/imgFade";
 import type { ComparePair, CropAnchor, GalleryGroup, Project, Shot, Testing } from "@/data/projects";
 import { projects } from "@/data/projects";
 import { SIDEBAR_CASES } from "@/data/site";
@@ -340,6 +341,7 @@ function BeforeAfter({ group, level = 2 }: { group: GalleryGroup; level?: 2 | 3 
               key={row.src}
               row={row}
               height={PANEL_H}
+              fade
               className={cn("absolute inset-0 transition-opacity duration-300", active === i ? "opacity-100" : "pointer-events-none opacity-0")}
             />
           ))}
@@ -353,7 +355,7 @@ function BeforeAfter({ group, level = 2 }: { group: GalleryGroup; level?: 2 | 3 
           // 20 above and below each screen (16 Dec, was 24): 40 between screens, as between the testing changes.
           <li key={row.src} className="flex flex-col gap-4 py-5 first:pt-0 [&_.font-heading]:text-content-secondary">
             <Pair row={row} />
-            <Crop row={row} height={CROP_H} />
+            <Crop row={row} height={CROP_H} fade />
           </li>
         ))}
       </ul>
@@ -370,16 +372,6 @@ function BeforeAfter({ group, level = 2 }: { group: GalleryGroup; level?: 2 | 3 
  * screens: two 16:10 pictures side by side (stacked on phones). phones: two phones (stacked crops on phones, like key screens).
  * Pictures keep 16:10 at every width (16 Dec): the panel grows in height instead of letterboxing.
  */
-
-/** Pictures fade in once loaded (.img-fade, 300, as on Illustrations); cached ones show at once. Spread onto an <img>. */
-const fadeIn = {
-  ref: (el: HTMLImageElement | null) => {
-    if (el?.complete && el.naturalWidth) el.dataset.loaded = "";
-  },
-  onLoad: (e: React.SyntheticEvent<HTMLImageElement>) => {
-    e.currentTarget.dataset.loaded = "";
-  },
-};
 
 /** Slider screens: 2880 originals + 1440 for phones and 1x screens. */
 const screenSrcSet = (src: string) => `${src.replace(/\.webp$/, "-1440.webp")} 1440w, ${src} 2880w`;
@@ -763,7 +755,8 @@ function CaseCard({ id }: { id: string }) {
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-x-0 top-0 h-auto w-full"
+          {...fadeIn}
+          className="img-fade absolute inset-x-0 top-0 h-auto w-full"
         />
       </span>
       <span className="flex items-center px-3 py-2">
@@ -823,7 +816,8 @@ export default function CasePage({ project }: { project: Project }) {
         <img
           src={project.cover}
           alt={`${project.title} cover`}
-          className="aspect-[1920/1500] w-full rounded-lg border border-line-subtle object-cover"
+          {...fadeIn}
+          className="img-fade aspect-[1920/1500] w-full rounded-lg border border-line-subtle object-cover"
         />
       </div>
       <Overview project={project} />

@@ -15,6 +15,20 @@ export function AppShell() {
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const onHome = pathname === "/";
+  const sidebarCollapsed = collapsed && !onHome;
+
+  // The sidebar animates its width only when the toggle changes it. When the page change itself changes it
+  // (collapsed rail → homepage always expands, homepage → a page where it was collapsed), it snaps with the page:
+  // a 250 ms resize under the new page made the homepage cover jump (it crosses the 2:1 wide/narrow switch
+  // mid-way and resizes every frame; Olha's video, 11 Dec). Previous-render values, React's "derive from props" pattern.
+  const [prev, setPrev] = useState({ pathname, sidebarCollapsed, instant: false });
+  if (prev.pathname !== pathname || prev.sidebarCollapsed !== sidebarCollapsed) {
+    setPrev({
+      pathname,
+      sidebarCollapsed,
+      instant: prev.pathname !== pathname && prev.sidebarCollapsed !== sidebarCollapsed,
+    });
+  }
 
   // New page → start at the top (switching the homepage preview keeps the scroll: same pathname)
   useEffect(() => {
@@ -36,7 +50,7 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      <Sidebar collapsed={collapsed && !onHome} canCollapse={!onHome} onToggle={() => setCollapsed((c) => !c)} />
+      <Sidebar collapsed={sidebarCollapsed} instant={prev.instant} canCollapse={!onHome} onToggle={() => setCollapsed((c) => !c)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar />
