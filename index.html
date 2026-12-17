@@ -52,8 +52,10 @@
       content="https://olha-zadnieprian.vercel.app/og-image.jpg?v=5"
     />
 
+    <!-- Clarity records only the live site: not localhost, not Vercel previews (they'd mix test visits
+         into real ones). If a custom domain is added, add it here too. -->
     <script type="text/javascript">
-      (function (c, l, a, r, i, t, y) {
+      if (location.hostname === "olha-zadnieprian.vercel.app") (function (c, l, a, r, i, t, y) {
         c[a] =
           c[a] ||
           function () {
