@@ -153,7 +153,13 @@ function Flow({ src, title }: { src: string; title: string }) {
     <section className="flex flex-col gap-4">
       <h2 className={sectionTitle}>{title}</h2>
       {/* Desktop: the diagram fits the panel. Mobile: it keeps its size and the panel scrolls sideways. */}
-      <div className="scrollbar-none overflow-x-auto rounded-lg bg-sidebar-bg p-4 lg:overflow-visible lg:px-6 lg:py-8">
+      {/* Chrome and Firefox put a sideways scroller in the Tab order (arrow keys scroll it): give it a name and the site's
+          focus ring instead of the browser's white outline (17 Dec). */}
+      <div
+        role="region"
+        aria-label={`${title}, scrolls sideways`}
+        className="scrollbar-none overflow-x-auto rounded-lg bg-sidebar-bg p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:overflow-visible lg:px-6 lg:py-8"
+      >
         <img src={src} alt={`${title} diagram`} className="block h-[322px] w-auto max-w-none rounded-sm lg:h-auto lg:w-full lg:rounded-md" />
       </div>
     </section>
@@ -767,7 +773,7 @@ function DesignSystem({ group }: { group: GalleryGroup }) {
               type="button"
               aria-expanded={showAll}
               onClick={() => (showAll ? collapse() : setShowAll(true))}
-              className="flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-mx-2 flex w-fit items-center gap-1 rounded-md px-2 py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {showAll ? "Show less" : `Show all ${total} tokens`}
               <ChevronDown className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", showAll && "rotate-180")} aria-hidden />

@@ -162,7 +162,7 @@ export default function AiWorkflowPage() {
                     href={c.link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex w-fit items-center gap-1 rounded-md py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group -mx-2 inline-flex w-fit items-center gap-1 rounded-md px-2 py-3 text-button-m text-brand-text transition-colors hover:text-brand-text-hover active:text-brand-text-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {keepAI(c.link.label)}
                     <ArrowUpRight className="arrow-nudge-ne h-4 w-4" aria-hidden />

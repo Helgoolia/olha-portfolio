@@ -115,6 +115,14 @@
     color-scheme: dark;
   }
 
+  /* Below lg the top bar is sticky (65 px). Without this, a focused element scrolled into view by Tab / Shift+Tab
+     can stop under the bar (seen with "Show all tokens", 17 Dec; WCAG 2.4.11). 80 = bar + 16 air. */
+  @media (max-width: 1023.98px) {
+    html {
+      scroll-padding-top: 5rem;
+    }
+  }
+
   /*
     Scrollbars on the site's tokens. Chromium/Safari: ::-webkit-scrollbar (lets us set the hover colour;
     Chrome ignores these pseudo-elements once scrollbar-color is set, so that is Firefox-only below).
