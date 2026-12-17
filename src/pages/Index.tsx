@@ -160,7 +160,9 @@ function CaseAccordion({
           open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
-        <div className="flex min-h-0 flex-col gap-3 overflow-hidden [&>*]:shrink-0">
+        {/* 4 px of room inside the clip (pulled back with negative margins, layout unchanged): the Open case focus ring
+            (2 + offset 2) was cut at the sides and bottom (17 Dec). */}
+        <div className="-mx-1 -mb-1 flex min-h-0 flex-col gap-3 overflow-hidden px-1 pb-1 [&>*]:shrink-0">
           <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="mt-3 block aspect-[5/3] overflow-hidden rounded-md">
             <img src={project.cover} alt="" loading="lazy" {...fadeIn} className={cn(coverImg, "img-fade")} />
           </Link>
