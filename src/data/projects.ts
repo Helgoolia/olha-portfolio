@@ -286,9 +286,9 @@ export const projects: Project[] = [
         labels: [
           { after: "AI suggests subtasks", crop: "top" },
           { after: "Play first, name it later", crop: "top" },
-          { after: "Give unnamed time a task", crop: "bottom" },
+          { after: "Assign an unnamed task", crop: "bottom" },
           { after: "Pull a task from History into\u00a0Today", crop: "bottom" },
-          { after: "Time log by day, as a PDF", crop: "top" },
+          { after: "Time log per task, as a PDF", crop: "top" },
         ],
       },
     ],
