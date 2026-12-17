@@ -4,6 +4,9 @@ export default {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
+  // hover: utilities only on devices that really hover (@media (hover: hover)), like .state-layer in index.css.
+  // On iPhone a tap left buttons stuck in their hover color (Show less, 17 Dec).
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     container: {
       center: true,
