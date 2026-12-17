@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsLeftRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -645,7 +645,15 @@ function MobileConcept({ project, screens }: { project: Project; screens?: Galle
           <h2 id="mobile-concept" className="font-heading text-page text-content-primary">
             Mobile concept
           </h2>
-          <p className="text-pretty text-base text-content-secondary">{project.mobileConcept?.lead}</p>
+          <p className="text-pretty text-base text-content-secondary">
+            {/* Second sentence on its own line from xl (Figma); below that the text wraps naturally. */}
+            {project.mobileConcept?.lead.split("\n").map((line, i) => (
+              <Fragment key={i}>
+                {i > 0 && <><br className="hidden xl:inline" /> </>}
+                {line}
+              </Fragment>
+            ))}
+          </p>
         </div>
         {project.behance && (
           <a

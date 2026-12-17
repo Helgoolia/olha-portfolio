@@ -45,7 +45,7 @@ export interface Project {
   next?: { title: string; text: string };
   /** The product started as a mobile concept: a part of its own with this lead, the Behance link and the key screens.
    *  The Behance button then leaves the case header. */
-  mobileConcept?: { lead: string };
+  mobileConcept?: { lead: string }; // "\n" = line break from xl, as in other two-line leads
 }
 
 /** One picture of a Compare panel. `src` is the full-size webp; slider screens also have a `-1440` version. */
@@ -211,7 +211,7 @@ export const projects: Project[] = [
     status: "Live, v2 in design",
     solution:
       "A web app with the same weekly grid: a timer in every row, totals that count themselves, and past days you can edit. Designed in Figma, built with Claude as a coding agent.",
-    result: "Since launch, My Daily has replaced the Figma grid: I log every workday in it.",
+    result: "Since launch, My Daily has replaced the Figma grid. I log every workday in it.",
     decisions: [
       "Starting a timer stops the running one: one clock at a time.",
       "All tasks live in the sidebar; a week shows only the ones in use, so a task can pause for months and come back.",
@@ -273,7 +273,7 @@ export const projects: Project[] = [
       text: "In design now: subtasks, session times, a Done section, Other for rarely used tasks, and a day header that selects its column. Subtasks and Other come from my own use; Done, session times and the day header from testers.",
     },
     mobileConcept: {
-      lead: "My Daily started as a mobile concept. Built for real, it went web first: I track time at my laptop.",
+      lead: "My Daily started as a mobile concept.\nBuilt for real, it went web first, because I track time at my laptop.",
     },
     behance: "https://www.behance.net/gallery/249149985/My-Daily-Productivity-Mobile-App",
     liveUrl: "https://my-daily-black.vercel.app/?t=portfolio",
