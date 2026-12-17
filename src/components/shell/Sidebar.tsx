@@ -127,7 +127,8 @@ function Expanded({ activeCase, openCase, canCollapse, onToggle }: NavProps & { 
                     <CaseTile logo={c.logo} size={32} />
                     <span className="flex min-w-0 flex-col">
                       <span translate="no" className="text-sm font-medium text-content-primary">{titleOf(c.id)}</span>
-                      <span className="line-clamp-2 text-xs text-content-tertiary">{c.subtitle}</span>
+                      {/* Active row: secondary, tertiary on accent/subtle was 4.24:1 (below AA). Figma component updated 17 Dec. */}
+                      <span className={cn("line-clamp-2 text-xs", active ? "text-content-secondary" : "text-content-tertiary")}>{c.subtitle}</span>
                     </span>
                   </button>
                 </li>
