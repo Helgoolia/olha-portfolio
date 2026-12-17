@@ -112,7 +112,7 @@ function Bento({ onOpen, cardImgs, hiddenIndex }: { onOpen: (index: number, open
                   sizes={big ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 30vw, 50vw"}
                   width={800}
                   height={600}
-                  loading={i < 3 ? "eager" : "lazy"}
+                  loading={i < 6 ? "eager" : "lazy"} // the first screen holds up to 6 cards (1024 wide)
                   decoding="async"
                   alt=""
                   className={cn("img-fade h-full w-full object-cover", hiddenIndex === i && "invisible")}
