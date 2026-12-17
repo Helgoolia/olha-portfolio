@@ -468,7 +468,18 @@ function Slider({ pair, title }: { pair: ComparePair; title: string }) {
           }}
           aria-label={`${pair.before.label} and ${pair.after.label}: move the line to compare`}
           aria-valuetext={`${Math.round(pos)}% ${pair.before.label.toLowerCase()}`}
-          className="peer sr-only"
+          onFocus={(e) => {
+            // Keyboard focus shows the whole pair, not just its top edge. The 1 px input sat at the stage's top-left, so
+            // Tab scrolled only that pixel into view and the handle stayed below the fold (Olha's video, 17 Dec).
+            // Fits on screen → nearest; taller than the free space → centered, so the handle row is in view.
+            if (!e.currentTarget.matches(":focus-visible") || !stage.current) return;
+            const r = stage.current.getBoundingClientRect();
+            const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            if (r.top >= top && r.bottom <= window.innerHeight) return;
+            stage.current.scrollIntoView({ block: r.height <= window.innerHeight - top ? "nearest" : "center" });
+          }}
+          style={{ left: `${pos}%` }}
+          className="peer sr-only top-1/2"
         />
         {/* Line + handle (Figma: Case / Compare handle): light like the line, dark icon, soft shadow (16 Dec). */}
         <span
