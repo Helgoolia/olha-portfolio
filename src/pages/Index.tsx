@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Navigate, useSearchParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fadeIn } from "@/lib/imgFade";
 import { projects, type Project } from "@/data/projects";
 import { DEFAULT_CASE, MORE_LINKS, SIDEBAR_CASES } from "@/data/site";
 import { useCaseNavigation } from "@/components/shell/useCaseNavigation";
@@ -83,8 +84,9 @@ function DesktopHome({ project }: { project: Project }) {
               )}
               style={{ backgroundColor: p.coverScrim ?? "#0f1016" }}
             >
-              <img src={p.cover} alt="" className={cn(coverFitWidth, "cover-narrow")} />
-              <img src={coverWide(p.cover)} alt="" className={cn(coverWideFill, "cover-wide")} />
+              {/* Fade in on load over the cover's own bottom colour (.img-fade), so the art doesn't pop in. */}
+              <img src={p.cover} alt="" {...fadeIn} className={cn(coverFitWidth, "cover-narrow img-fade")} />
+              <img src={coverWide(p.cover)} alt="" {...fadeIn} className={cn(coverWideFill, "cover-wide img-fade")} />
               <span
                 className="absolute inset-x-0 bottom-0 h-[180px]"
                 style={{ backgroundImage: scrim(p.coverScrim ?? "#0f1016") }}
@@ -122,7 +124,7 @@ function CaseAccordion({
   return (
     <li
       className={cn(
-        "flex flex-col gap-3 rounded-lg border p-2 transition-colors",
+        "flex flex-col rounded-lg border p-2 transition-colors duration-200",
         open ? "border-line bg-sidebar-bg" : "border-transparent",
       )}
     >
@@ -144,15 +146,28 @@ function CaseAccordion({
         />
       </button>
 
-      {open && (
-        <div id={panelId} className="flex flex-col gap-3">
-          <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="block aspect-[5/3] overflow-hidden rounded-md">
-            <img src={project.cover} alt="" className={coverImg} />
+      {/*
+        The panel opens and closes by its height: grid rows 0fr ↔ 1fr, 200 ms on the site easing (Base, Figma Motion table).
+        The 12 gap above the cover is padding inside the panel, so it grows with it. Closed panels stay mounted
+        but inert: out of the tab order and hidden from screen readers. Children never shrink, so a half-open panel
+        clips from the bottom instead of squashing the cover (iPhone video, 17 Dec). Reduced motion: instant (global rule).
+      */}
+      <div
+        id={panelId}
+        {...(!open && { inert: "" })}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-200",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="flex min-h-0 flex-col gap-3 overflow-hidden [&>*]:shrink-0">
+          <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="mt-3 block aspect-[5/3] overflow-hidden rounded-md">
+            <img src={project.cover} alt="" loading="lazy" {...fadeIn} className={cn(coverImg, "img-fade")} />
           </Link>
           <TagList tags={project.tags} className="pb-1" />
           <OpenCaseLink id={id} className="w-full" />
         </div>
-      )}
+      </div>
     </li>
   );
 }

@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fadeIn } from "@/lib/imgFade";
+import { AI_SHOT } from "@/lib/preloadImages";
 import { ToolLogos } from "@/components/site/ToolLogos";
 import { useTitle } from "@/hooks/useTitle";
 
@@ -118,15 +120,16 @@ export default function AiWorkflowPage() {
             <figure className="flex rounded-lg border border-line bg-surface p-4 lg:p-5">
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-canvas [@container(min-width:720px)]:aspect-auto">
                 <img
-                  src="/ai/pr-commits-1000.webp"
-                  srcSet="/ai/pr-commits-1000.webp 1000w, /ai/pr-commits-1952.webp 1952w"
-                  sizes="(min-width: 768px) 50vw, 100vw"
+                  src={AI_SHOT.src}
+                  srcSet={AI_SHOT.srcSet}
+                  sizes={AI_SHOT.sizes}
                   width={1952}
                   height={1224}
                   loading="eager"
                   {...{ fetchpriority: "high" }} /* React 18 drops the camelCase prop */
                   alt="A pull request for this site on GitHub: commits by Claude, merged by me after reviewing each preview."
-                  className="absolute inset-x-0 top-0 w-full"
+                  {...fadeIn}
+                  className="img-fade absolute inset-x-0 top-0 w-full"
                 />
                 {/* Fade: the list goes on below, the cut looks intended */}
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-canvas/0 to-canvas" aria-hidden />

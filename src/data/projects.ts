@@ -96,8 +96,8 @@ export interface GalleryGroup {
   /** Shorter title and note for mobile (e.g. "Design system"). */
   captionShort?: string;
   noteShort?: string;
-  /** `tokens` only: names of the tokens shown on mobile before "Show all". */
-  keyTokens?: string[];
+  /** `tokens` only: how many of the first `tokens` show on mobile before "Show all" (the list then continues below them). */
+  collapsedCount?: number;
   /** `page` only: collapsed top of the page with the fade baked in. */
   preview?: string[];
   /** Natural widths of `images`, used by `states` to keep one scale. */
@@ -172,17 +172,18 @@ export const projects: Project[] = [
         captionShort: "Design system",
         noteShort:
           "Tokens mapped to shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library.",
-        keyTokens: ["Surface/Background", "Surface/Card", "Content/Foreground", "Brand/Primary", "Brand/Secondary"],
+        // Key colors first (17 Dec): the 5 rows shown on mobile before "Show all" are Background, Card, Foreground, Primary, Destructive.
+        collapsedCount: 5,
         note: "The brief asked for a system based on shadcn/ui. Variables follow its roles and naming, so the design maps directly onto a React + Tailwind component library. Product-specific tokens are added only where the brand and walking states need them.",
         tokens: [
           { hex: "#090E1A", name: "Surface/Background", role: "background" },
           { hex: "#171C31", name: "Surface/Card", role: "card" },
-          { hex: "#111827", name: "Surface/Popover", role: "popover" },
-          { hex: "#1D233A", name: "Surface/Secondary Fill", role: "secondary · muted" },
           { hex: "#E8F4F8", name: "Content/Foreground", role: "foreground" },
-          { hex: "#7984A0", name: "Content/Muted Foreground", role: "muted-foreground" },
           { hex: "#8926ED", name: "Brand/Primary", role: "primary" },
           { hex: "#EF4444", name: "Feedback/Destructive", role: "destructive" },
+          { hex: "#111827", name: "Surface/Popover", role: "popover" },
+          { hex: "#1D233A", name: "Surface/Secondary Fill", role: "secondary · muted" },
+          { hex: "#7984A0", name: "Content/Muted Foreground", role: "muted-foreground" },
           { hex: "#5967A3", name: "Utility/Border", role: "border · input" },
           { hex: "#22C7F5", name: "Utility/Ring", role: "ring" },
         ],
