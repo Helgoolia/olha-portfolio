@@ -49,7 +49,7 @@ function CaseHeader({ project }: { project: Project }) {
       {/* Mobile: one 40px tap target back to the case list */}
       <Link
         to={home}
-        className="-ml-0.5 flex h-10 w-fit items-center gap-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+        className="-ml-2.5 flex h-10 w-fit items-center gap-2 rounded-md pl-2 pr-2 text-sm text-content-secondary transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Home
