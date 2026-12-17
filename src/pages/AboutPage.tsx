@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fadeIn } from "@/lib/imgFade";
+import { ABOUT_PHOTO } from "@/lib/preloadImages";
 import { StatusCard } from "@/components/site/primitives";
 import { useTitle } from "@/hooks/useTitle";
 
@@ -98,7 +99,7 @@ function Profile({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-4 sm:contents lg:flex", className)}>
       <img
-        src="/avatar-4x5-800.webp"
+        src={ABOUT_PHOTO}
         width={800}
         height={1000}
         alt="Olha Zadnieprian"

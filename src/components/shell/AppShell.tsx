@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { preloadMorePages } from "@/lib/preloadImages";
 import { Sidebar } from "./Sidebar";
 import { CvButton, Monogram, SocialLinks } from "./parts";
 
@@ -29,6 +30,9 @@ export function AppShell() {
       instant: prev.pathname !== pathname && prev.sidebarCollapsed !== sidebarCollapsed,
     });
   }
+
+  // Once, when the site is idle: fetch the first-screen pictures of the More pages (see preloadImages.ts).
+  useEffect(preloadMorePages, []);
 
   // New page → start at the top (switching the homepage preview keeps the scroll: same pathname)
   useEffect(() => {
