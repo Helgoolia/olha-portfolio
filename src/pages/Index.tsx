@@ -149,7 +149,8 @@ function CaseAccordion({
       {/*
         The panel opens and closes by its height: grid rows 0fr ↔ 1fr, 200 ms on the site easing (Base, Figma Motion table).
         The 12 gap above the cover is padding inside the panel, so it grows with it. Closed panels stay mounted
-        but inert: out of the tab order and hidden from screen readers. Reduced motion: instant (global rule).
+        but inert: out of the tab order and hidden from screen readers. Children never shrink, so a half-open panel
+        clips from the bottom instead of squashing the cover (iPhone video, 17 Dec). Reduced motion: instant (global rule).
       */}
       <div
         id={panelId}
@@ -159,7 +160,7 @@ function CaseAccordion({
           open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
-        <div className="flex min-h-0 flex-col gap-3 overflow-hidden">
+        <div className="flex min-h-0 flex-col gap-3 overflow-hidden [&>*]:shrink-0">
           <Link to={`/project/${id}`} tabIndex={-1} aria-hidden className="mt-3 block aspect-[5/3] overflow-hidden rounded-md">
             <img src={project.cover} alt="" loading="lazy" {...fadeIn} className={cn(coverImg, "img-fade")} />
           </Link>
